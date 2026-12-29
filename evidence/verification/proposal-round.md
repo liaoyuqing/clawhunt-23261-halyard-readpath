@@ -7,7 +7,7 @@
 | 提案承诺 | 落点 | 核验 |
 | --- | --- | --- |
 | 原创五节点共识库 Halyard 的线性一致读热路径优化题；公开接口、线协议、持久化格式不动，仅改 internal/ | `instruction.md`、`environment/`、`solution/reference.patch` | Go 1.24.13 实跑；仅标准库（go.mod 无 require）；参考补丁仅改 `internal/engine/read.go`、`engine.go` 并新增同包公共 API 测试；scope.frozen_changes=[] |
-| 全部放一个公开仓库 `halyard-readpath/`，Harbor 推荐布局：instruction.md、environment/、solution/reference.patch、tests/、rubric/rubric.yaml、rubric/blocking.yaml、README、构建命令、LICENSE 与第三方许可 | 仓库根目录同名结构：`environment/`、`solution/reference.patch`、`solution/mutants/`、`tests/{fault,hidden,chaos,harness}`、`rubric/{rubric,blocking}.yaml`、`README.md`、`LICENSE`、`THIRD_PARTY.md`、`licenses/` | `git ls-files` 全量核对；首推 58 个文件（含证据与验证记录） |
+| 全部放一个公开仓库 `halyard-readpath/`，Harbor 推荐布局：instruction.md、environment/、solution/reference.patch、tests/、rubric/rubric.yaml、rubric/blocking.yaml、README、构建命令、LICENSE 与第三方许可 | 仓库根目录同名结构：`environment/`、`solution/reference.patch`、`solution/mutants/`、`tests/{fault,hidden,chaos,harness}`、`rubric/{rubric,blocking}.yaml`、`README.md`、`LICENSE`、`THIRD_PARTY.md`、`licenses/` | `git ls-files` 全量核对；首推 58 个文件，补推后共 66 个（加入干净复跑、匿名复核与 draft 记录） |
 | 容器固定 4 核、2 GiB、GOMAXPROCS=4，不访问外网 | `environment/Dockerfile`（`golang:1.24-bookworm`、`GOPROXY=off`、`GOTOOLCHAIN=local`、`CGO_ENABLED=0`）+ README/instruction 环境段 | 实际以 `docker run --cpus=4 --memory=2g --network=none -e GOMAXPROCS=4` 实跑全部评测；工具链日志 `evidence/verification/toolchain.log` |
 | starter 是正确可启动、可重启的五节点强领导共识库（选主、任期、日志复制、WAL 持久化与状态机应用正确）；慢在 Read 每次提 no-op 屏障并等提交、应用 | `environment/internal/engine/`（`raft.go`、`engine.go`、`read.go`）；`cmd/halyard` 节点进程 | 起始实现隐藏契约 10/10 通过；`make eval ARM=starter` 仅性能门未过（见 `evidence/starter.json`）；基准中起始吞吐 115.471 rps、每读分配 11551.23 B |
 | 任务允许改 internal/ 并可加测试，但锁死公开 API、网络消息和磁盘布局 | `instruction.md` 冻结清单；harness 哈希比对；隐藏测试 `TestWALFormatAndReplay`、`TestFollowerRejectsClientOps` 等 | 参考补丁/模型补丁均仅在 `internal/engine/` 改动，编译通过同一冻结 API；frozen_changes=[] |
@@ -52,3 +52,9 @@
 | 强模型输出依其条款仅作试做证据，不并入题包源码，不重新授权 | `docs/SOURCES.md` 声明；参考补丁为独立实现，与 `model.patch` 无共用代码 | `solution/reference.patch` 与 `evidence/model-trial/model.patch` 文件清单与实现结构不同；参考 `make eval` 不依赖 model.patch |
 | 工期 3 天（72 小时窗口）：首日 starter 与金标，次日参考补丁、判分器、三份错误补丁与故障注入，第三日模型试做、原始判分、复跑封存与授权清单 | 实际交付全部完成；截止 2027-01-01T12:19:29.488467，交回时间早于截止 | `work/23261/REVIEW.md` |
 | 报价 $98.47（9847 分）包含四件套、原创素材与许可说明、三份错误补丁、一次主流强模型试做及复跑、验收后一轮范围内修订 | 交付内容与提案一致；不含额外试做、生产集群接入、其他语言重写、云账号资源或付费素材 | 本交付与 REVIEW.md |
+## 干净环境与匿名复核
+
+| 提案承诺 | 落点/实测 | 证据 |
+| --- | --- | --- |
+| 交付仓库公开匿名可读、可克隆，可从零复跑（干净环境要求） | 匿名 `ls-remote`/`clone --depth 1` 退出 0，HEAD=远程 main=队列 commit `fc64f5d`，`git ls-files` 58，CR 计数 0；raw README.md、instruction.md、solution/reference.patch、evidence/reference.json、LICENSE 均 HTTP 200；API private=false、visibility=public、default_branch=main | `evidence/verification/anon-check.log` |
+| 干净克隆完整复跑参考解评测 | 容器（4 核 2 GiB、断网、GOMAXPROCS=4）`make build`/`make vet`/`make test` 退出 0；`make eval ARM=reference` → `CLEAN_EVAL_EXIT=0`：total=100、passed=true、blocking=[]（duration_ms=1915891）；hidden 10/10（-race × 8）、chaos 48/48（80546ms）、mutants 3/3、scope 20、style 15、test_quality 20、performance 30；基准 starter 144.337 rps / 187407 µs / 11335.78 B 对参考 24312.410 rps / 1351 µs / 1881.80 B → 168.4419× / 0.007209× / 0.166006× | `evidence/verification/{clean-reference.json,clean-rounds.csv,clean-rerun.log,clean-build.log,clean-mutants.json,clean-chaos.json}` |

@@ -1,0 +1,17 @@
+=== 2026-12-30T04:50:01.3216739+08:00 anonymous checks for https://github.com/liaoyuqing/clawhunt-23261-halyard-readpath ===
+ls-remote exit=0
+fc64f5d	refs/heads/main
+raw README.md status=200
+raw instruction.md status=200
+raw solution/reference.patch status=200
+raw evidence/reference.json status=200
+raw LICENSE status=200
+api private=False visibility=public default_branch=main html=https://github.com/liaoyuqing/clawhunt-23261-halyard-readpath
+clone exit=0
+clone HEAD=fc64f5d
+remote main=fc64f5d	refs/heads/main
+queue commit short=fc64f5d; head startsWith=True
+=== tracked file count ===
+58
+halyard.go bytes=560 CR count=0
+reference.patch bytes=10304 CR count=0

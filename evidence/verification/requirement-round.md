@@ -47,3 +47,10 @@
 
 - `docs/SOURCES.md` 与 `THIRD_PARTY.md`：原创声明（题名、Halyard 协议/题面/起始实现/参考解/错误补丁/测试/Rubric/判分器/文档均本次手写；参考实现仅采用标准 Raft ReadIndex 公开思想并以自有 wire probe 实现）；数据全部由固定种子合成，无真实日志、有效凭证、个人隐私或无权交付的第三方内容；外部仅 Go 1.24 官方工具链（BSD-3，`licenses/Go-LICENSE.txt`）与 `golang:1.24-bookworm` 基础镜像（仅环境使用，不分发镜像层）；模型试做输出依其条款仅作证据归档。
 - 自有代码与测试 MIT（许可 AI 训练、评测、改写加工与再分发）；题面、Rubric、文档与证据文本 CC BY 4.0。见 `licenses/LICENSE-MIT`、`licenses/CC-BY-4.0.txt`、`licenses/Go-LICENSE.txt`、`THIRD_PARTY.md`、根 `LICENSE`。
+## 干净环境复跑（匿名克隆，Docker 4 核 2 GiB 断网）
+
+- 匿名克隆（2026-12-30 04:50:01 Asia/Shanghai）：`git -c credential.helper= -c core.autocrlf=false -c core.eol=lf clone --depth 1 -b main https://github.com/liaoyuqing/clawhunt-23261-halyard-readpath clean-rerun` → clone exit 0，HEAD=远程 main=队列 commit `fc64f5d`，`git ls-files` 58，工作树 CR 计数 0；raw README.md、instruction.md、solution/reference.patch、evidence/reference.json、LICENSE 全部 HTTP 200，API private=false、visibility=public、default_branch=main（`evidence/verification/anon-check.log`）。
+- 容器内命令：`docker run --rm --name halyard-clean-eval --cpus=4 --memory=2g --network=none -e GOMAXPROCS=4 -e GOTOOLCHAIN=local -e GOPROXY=off -e GOFLAGS= -v work/scripts:/scripts:ro -v work/clean-rerun:/work -w /work golang:1.24-bookworm /scripts/run-clean-eval.sh` → `go version` go1.24.13 linux/amd64；`make build` 退出 0、`make vet` 退出 0、`make test` 退出 0（`ok halyard/internal/engine`）；`make eval ARM=reference` → `CLEAN_EVAL_EXIT=0`。
+- 结果（`evidence/verification/clean-reference.json`，duration_ms=1915891，started 2026-12-29T20:50:31Z，finished 21:22:27Z）：total=100、passed=true、exit 0、blocking=[]；hidden 10/10（`-race` × 8 遍，race_detected=false、stability_ok=true）；chaos 48/48（duration_ms=80546）；mutants 3/3（各被指定回归测试拒绝，exit=1）；scope 20、style 15、test_quality 20、performance 30；基准 7 轮中位：starter 144.337 rps / p99 187407 µs / 每读 11335.78 B，参考 24312.410 rps / p99 1351 µs / 每读 1881.80 B → 吞吐 168.4419×、p99 0.007209×、分配 0.166006×，三门全过，errors=0（`clean-rounds.csv` 18 行）。完整命令输出见 `evidence/verification/clean-rerun.log`、`clean-build.log`、`clean-mutants.json`、`clean-chaos.json`。
+
+结论：公开仓库匿名可读、可克隆，从干净克隆可完整复现 100 分参考解评测（与作者工作区内的参考评测独立、结论一致）。
