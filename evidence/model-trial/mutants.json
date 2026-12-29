@@ -1,0 +1,35 @@
+[
+  {
+    "name": "01-stale-term-barrier.patch",
+    "patch": "01-stale-term-barrier.patch",
+    "designated_test": "TestRestartReadSeesCommittedWrites",
+    "applied": true,
+    "detected": true,
+    "failed_tests": [
+      "TestRestartReadSeesCommittedWrites"
+    ],
+    "exit": 1
+  },
+  {
+    "name": "02-serve-without-quorum.patch",
+    "patch": "02-serve-without-quorum.patch",
+    "designated_test": "TestIsolatedOldLeaderCannotServeStaleRead",
+    "applied": true,
+    "detected": true,
+    "failed_tests": [
+      "TestIsolatedOldLeaderCannotServeStaleRead"
+    ],
+    "exit": 1
+  },
+  {
+    "name": "03-skip-apply-wait.patch",
+    "patch": "03-skip-apply-wait.patch",
+    "designated_test": "TestReadWaitsForApply",
+    "applied": true,
+    "detected": true,
+    "failed_tests": [
+      "TestReadWaitsForApply"
+    ],
+    "exit": 1
+  }
+]

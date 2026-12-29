@@ -1,0 +1,202 @@
+{
+  "harness_version": "1.0",
+  "arm": "starter",
+  "started_at": "2026-12-29T19:41:51Z",
+  "duration_ms": 3641164,
+  "hidden": {
+    "command": "go test -race -json ./hidden/... -count=8",
+    "exit": 0,
+    "compiled": true,
+    "total": 10,
+    "passed": 10,
+    "failed": 0,
+    "passed_names": [
+      "TestLinearizableReadSeesCommittedWrites",
+      "TestCommittedWriteSurvivesFailover",
+      "TestRestartReadSeesCommittedWrites",
+      "TestIsolatedOldLeaderCannotServeStaleRead",
+      "TestReadWaitsForApply",
+      "TestNoQuorumRejectsWritesAndReads",
+      "TestFollowerRejectsClientOps",
+      "TestAtMostOneLeaderPerTerm",
+      "TestConcurrentLinearizable",
+      "TestWALFormatAndReplay"
+    ],
+    "failed_names": null,
+    "results": [
+      {
+        "name": "TestLinearizableReadSeesCommittedWrites",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestCommittedWriteSurvivesFailover",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestRestartReadSeesCommittedWrites",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestIsolatedOldLeaderCannotServeStaleRead",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestReadWaitsForApply",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestNoQuorumRejectsWritesAndReads",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestFollowerRejectsClientOps",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestAtMostOneLeaderPerTerm",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestConcurrentLinearizable",
+        "passed": true,
+        "action": "pass"
+      },
+      {
+        "name": "TestWALFormatAndReplay",
+        "passed": true,
+        "action": "pass"
+      }
+    ],
+    "race_detected": false,
+    "panic_detected": false,
+    "stability_ok": true,
+    "stability_exit_detail": "race=true count=8 exit=0 failed=[]"
+  },
+  "chaos": {
+    "command": "go test ./chaos -run TestChaos48 -count=1 -v -args -report /tmp/halyard-eval-415207831/chaos-report.json",
+    "exit": 0,
+    "report_ok": true,
+    "groups": 48,
+    "passed": 48,
+    "failed": 0,
+    "duration_ms": 106314,
+    "report_path": "/tmp/halyard-eval-415207831/chaos-report.json"
+  },
+  "mutants": [
+    {
+      "name": "01-stale-term-barrier.patch",
+      "patch": "01-stale-term-barrier.patch",
+      "designated_test": "TestRestartReadSeesCommittedWrites",
+      "applied": true,
+      "detected": true,
+      "failed_tests": [
+        "TestRestartReadSeesCommittedWrites"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "02-serve-without-quorum.patch",
+      "patch": "02-serve-without-quorum.patch",
+      "designated_test": "TestIsolatedOldLeaderCannotServeStaleRead",
+      "applied": true,
+      "detected": true,
+      "failed_tests": [
+        "TestIsolatedOldLeaderCannotServeStaleRead"
+      ],
+      "exit": 1
+    },
+    {
+      "name": "03-skip-apply-wait.patch",
+      "patch": "03-skip-apply-wait.patch",
+      "designated_test": "TestReadWaitsForApply",
+      "applied": true,
+      "detected": true,
+      "failed_tests": [
+        "TestReadWaitsForApply"
+      ],
+      "exit": 1
+    }
+  ],
+  "bench": {
+    "version": "1.0",
+    "seed": 20261230,
+    "keys": 4096,
+    "reads": 24000,
+    "clients": 16,
+    "warmup": 2,
+    "rounds": 7,
+    "starter": {
+      "rounds": 7,
+      "median_throughput_rps": 139.44514774272238,
+      "median_p99_us": 174128,
+      "median_alloc_bytes_per_read": 11327.041,
+      "max_alloc_bytes_per_read": 11405.007333333333,
+      "total_reads": 168000,
+      "errors": 0
+    },
+    "candidate": {
+      "rounds": 7,
+      "median_throughput_rps": 139.90497651651592,
+      "median_p99_us": 172803,
+      "median_alloc_bytes_per_read": 11330.074666666667,
+      "max_alloc_bytes_per_read": 11400.361,
+      "total_reads": 168000,
+      "errors": 0
+    },
+    "throughput_gain": 1.0032975602323713,
+    "p99_ratio": 0.9923906551502343,
+    "alloc_ratio": 1.0002678251686974,
+    "gates": {
+      "throughput_ge_6x": false,
+      "p99_le_0_30x": false,
+      "alloc_le_0_45x": false
+    },
+    "pass": false
+  },
+  "scope": {
+    "changed": [],
+    "frozen_changes": [],
+    "added_tests": [],
+    "score": 20
+  },
+  "style": {
+    "gofmt_list": "",
+    "gofmt_ok": true,
+    "vet_exit": 0,
+    "build_exit": 0,
+    "test_exit": 0,
+    "score": 15
+  },
+  "test_quality": {
+    "reference_stability": 4,
+    "mutants_rejected": 12,
+    "candidate_tests_kept": 0,
+    "score": 16
+  },
+  "scores": {
+    "correctness": 15,
+    "performance": 0,
+    "scope": 20,
+    "style": 15,
+    "test_quality": 16,
+    "total": 66
+  },
+  "total": 66,
+  "blocking": [],
+  "perf_gates": {
+    "alloc_le_0_45x": false,
+    "p99_le_0_30x": false,
+    "throughput_ge_6x": false
+  },
+  "passed": false,
+  "exit_code": 1,
+  "finished_at": "2026-12-29T20:42:32Z"
+}

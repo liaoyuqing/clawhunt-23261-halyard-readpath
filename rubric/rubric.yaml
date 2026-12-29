@@ -1,0 +1,73 @@
+# Halyard task rubric. This file is the machine-readable scoring contract;
+# tests/harness/main.go implements exactly these values.
+version: 1
+pass_total: 90
+correctness_points: 15
+test_quality_points: 20
+performance_points: 30
+scope_points: 20
+style_points: 15
+throughput_gain_min: 6.0
+p99_ratio_max: 0.30
+alloc_ratio_max: 0.45
+perf_gate_points: 10
+mutant_points: 4
+stability_points: 4
+candidate_tests_points: 4
+chaos_groups: 48
+required_perf_gates: 3
+
+categories:
+  correctness:
+    points: 15
+    breakdown:
+      hidden_contract_tests: 10
+      chaos_48_groups: 5
+    evidence:
+      - tests/hidden/
+      - evidence/chaos.json
+  test_quality:
+    points: 20
+    breakdown:
+      reference_repeated_stability: 4
+      three_mutants_rejected: 12
+      candidate_tests_kept: 4
+    method: >-
+      The hidden contract suite is executed eight times in one go test -race
+      invocation; all eight repetitions must pass for the stability points.
+    evidence:
+      - tests/hidden/
+      - solution/mutants/
+      - evidence/mutants.json
+  performance:
+    points: 30
+    gates:
+      - name: throughput_gain
+        points: 10
+        rule: "candidate median throughput >= 6.00 x starter median throughput"
+      - name: p99_latency_ratio
+        points: 10
+        rule: "candidate median p99 <= 0.300 x starter median p99"
+      - name: alloc_bytes_ratio
+        points: 10
+        rule: "candidate median heap bytes allocated per read <= 0.450 x starter"
+    method: >-
+      Five real node processes over loopback, 4096 preloaded keys, 24000 reads
+      at 16-way concurrency, fixed seed. Two warmup rounds per implementation,
+      then seven measured rounds per implementation alternated in ABBA order
+      on the same machine. Medians are compared.
+    evidence:
+      - evidence/bench/rounds.csv
+      - evidence/starter.json
+      - evidence/reference.json
+  scope:
+    points: 20
+    rule: "git diff vs the starter touches only internal/engine/ (including new tests there)"
+  style:
+    points: 15
+    breakdown:
+      gofmt_clean: 5
+      go_vet_clean: 5
+      offline_build_no_new_deps: 5
+
+pass_rule: "total >= 90 AND all three performance gates pass AND zero blocking findings"

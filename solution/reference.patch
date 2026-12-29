@@ -1,0 +1,393 @@
+diff --git a/internal/engine/read.go b/internal/engine/read.go
+index c562fd3..f2ca503 100644
+--- a/internal/engine/read.go
++++ b/internal/engine/read.go
+@@ -2,29 +2,29 @@ package engine
+ 
+ import (
+ 	"context"
++	"time"
+ 
+ 	"halyard/wire"
+ )
+ 
+-// startReadLoops and stopReadLoops are hooks used by the reference read-index
+-// implementation. The starter has no background read machinery.
+-func (n *Node) startReadLoops() {}
+-func (n *Node) stopReadLoops()  {}
++// startReadLoops launches the single read-index coordinator for this node.
++func (n *Node) startReadLoops() {
++	n.ackCh = make(chan ackMsg, 16)
++	go n.readIndexLoop()
++}
++
++func (n *Node) stopReadLoops() {}
+ 
+-// Read returns the value of key with linearizable semantics.
+-//
+-// Starter implementation (deliberately slow): every Read serializes on readMu,
+-// appends a no-op barrier entry in the current term, waits for the barrier to
+-// replicate, commit and apply locally, and only then reads the state machine.
+-// This is correct but pays the full WAL fsync + replication + apply cost on
+-// every single read.
++// Read enqueues a waiter for the next read-index round and waits for its reply.
++// Linearizability comes from the quorum read confirmation in runReadRound,
++// not from writing a barrier entry to the log: reads are coalesced, never
++// replicated to disk, and the state machine is read only after it has applied
++// the index confirmed by a majority.
+ func (n *Node) Read(ctx context.Context, key string) (string, error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return "", err
+ 	}
+-	n.readMu.Lock()
+-	defer n.readMu.Unlock()
+-
++	w := &readWaiter{key: key, ch: make(chan readResult, 1)}
+ 	n.mu.Lock()
+ 	if n.closed {
+ 		n.mu.Unlock()
+@@ -34,41 +34,223 @@ func (n *Node) Read(ctx context.Context, key string) (string, error) {
+ 		n.mu.Unlock()
+ 		return "", ErrNotLeader
+ 	}
+-	term := n.term
+-	idx := n.lastIndex() + 1
+-	barrier := wire.LogEntry{Index: idx, Term: term}
+-	n.log = append(n.log, barrier)
+-	if err := n.persistWALAppendLocked([]wire.LogEntry{barrier}); err != nil {
+-		n.log = n.log[:idx]
++	n.readQueue = append(n.readQueue, w)
++	n.wakeReadsLocked()
++	n.mu.Unlock()
++	select {
++	case res := <-w.ch:
++		return res.value, res.err
++	case <-ctx.Done():
++		return "", ctx.Err()
++	}
++}
++
++func failWaiters(batch []*readWaiter, err error) {
++	for _, w := range batch {
++		w.ch <- readResult{err: err}
++	}
++}
++
++// readIndexLoop drains read batches one round at a time.
++func (n *Node) readIndexLoop() {
++	for {
++		if !n.runReadRound() {
++			return
++		}
++	}
++}
++
++func (n *Node) runReadRound() bool {
++	for {
++		n.mu.Lock()
++		if n.closed {
++			failWaiters(n.readQueue, ErrClosed)
++			n.readQueue = nil
++			n.mu.Unlock()
++			return false
++		}
++		if len(n.readQueue) == 0 {
++			ch := n.readWakeCh
++			n.mu.Unlock()
++			select {
++			case <-ch:
++			case <-n.stopCh:
++				return false
++			}
++			continue
++		}
++		if n.state != stateLeader {
++			batch := n.readQueue
++			n.readQueue = nil
++			n.mu.Unlock()
++			failWaiters(batch, ErrNotLeader)
++			return true
++		}
++		// A freshly elected leader first commits a barrier in its own term.
++		if n.readyIdx == 0 || n.commitIdx < n.readyIdx {
++			ch := n.stateCh
++			n.mu.Unlock()
++			select {
++			case <-ch:
++			case <-n.stopCh:
++				return false
++			}
++			continue
++		}
++		batch := n.readQueue
++		n.readQueue = nil
++		term := n.term
++		readIndex := n.commitIdx
++		round := n.readRound.Add(1)
+ 		n.mu.Unlock()
+-		return "", err
++
++		ok, notLeader := n.confirmRead(term, readIndex, round)
++		if !ok {
++			if notLeader {
++				failWaiters(batch, ErrNotLeader)
++			} else {
++				failWaiters(batch, ErrNoQuorum)
++			}
++			return true
++		}
++		if !n.serveApplied(batch, term, readIndex) {
++			return false
++		}
++		return true
++	}
++}
++
++// confirmRead asks quorum-1 followers (plus self) to acknowledge this leader
++// in the current term for readIndex. It sends the minimum number of probes and
++// rotates the chosen peers across attempts, so a healthy cluster pays exactly
++// quorum-1 probe round trips per batch with no WAL or state-machine write.
++func (n *Node) confirmRead(term, readIndex, round uint64) (ok bool, notLeader bool) {
++	need := n.quorum - 1
++	if need <= 0 {
++		return true, false
++	}
++	deadline := time.Now().Add(n.cfg.ReadTimeout)
++	attempt := 0
++	for time.Now().Before(deadline) {
++		n.mu.Lock()
++		if n.closed {
++			n.mu.Unlock()
++			return false, false
++		}
++		if n.state != stateLeader || n.term != term {
++			n.mu.Unlock()
++			return false, true
++		}
++		n.mu.Unlock()
++		// Drop leftovers from older rounds before starting this attempt.
++		for drain := len(n.ackCh); drain > 0; drain-- {
++			select {
++			case a := <-n.ackCh:
++				if a.higher {
++					n.mu.Lock()
++					if a.term > n.term {
++						n.becomeFollowerLocked(a.term, 0, true)
++					}
++					n.mu.Unlock()
++				}
++			default:
++			}
++		}
++		start := (int(round)*7 + attempt*need) % len(n.peerID)
++		for k := 0; k < len(n.peerID) && k < need; k++ {
++			peer := n.peerID[(start+k)%len(n.peerID)]
++			go n.sendProbe(peer, term, readIndex, round)
++		}
++		attempt++
++		count := 0
++		timer := time.NewTimer(70 * time.Millisecond)
++	attemptLoop:
++		for {
++			select {
++			case a := <-n.ackCh:
++				if a.round != round {
++					continue
++				}
++				if a.higher {
++					n.mu.Lock()
++					if a.term > n.term {
++						n.becomeFollowerLocked(a.term, 0, true)
++					}
++					n.mu.Unlock()
++					timer.Stop()
++					return false, true
++				}
++				if !a.ok {
++					continue
++				}
++				count++
++				if count >= need {
++					timer.Stop()
++					return true, false
++				}
++			case <-timer.C:
++				break attemptLoop
++			}
++		}
++		timer.Stop()
+ 	}
+-	n.advanceCommitLocked()
+-	n.broadcastLocked()
+-	n.signalReplicatorsLocked()
++	return false, false
++}
+ 
++func (n *Node) sendProbe(peer int, term, readIndex, round uint64) {
++	req := wire.Envelope{Type: wire.MsgProbe, From: n.id, Term: term, Round: round, ReadIndex: readIndex}
++	resp, err := n.peers[peer].call(req, 60*time.Millisecond)
++	if err != nil {
++		n.ackCh <- ackMsg{round: round}
++		return
++	}
++	if resp.Type == wire.MsgProbeResp && resp.Term == term && resp.Round == round && resp.Success {
++		n.ackCh <- ackMsg{round: round, ok: true}
++		return
++	}
++	if resp.Term > term {
++		n.ackCh <- ackMsg{round: round, higher: true, term: resp.Term}
++		return
++	}
++	n.ackCh <- ackMsg{round: round}
++}
++
++// serveApplied waits until the local state machine has applied readIndex, then
++// answers the whole batch from one consistent snapshot.
++func (n *Node) serveApplied(batch []*readWaiter, term, readIndex uint64) bool {
++	deadline := time.Now().Add(n.cfg.ReadTimeout)
++	n.mu.Lock()
+ 	for {
+ 		if n.closed {
+ 			n.mu.Unlock()
+-			return "", ErrClosed
++			failWaiters(batch, ErrClosed)
++			return false
+ 		}
+ 		if n.state != stateLeader || n.term != term {
+ 			n.mu.Unlock()
+-			return "", ErrNotLeader
++			failWaiters(batch, ErrNotLeader)
++			return true
++		}
++		if n.appliedIdx >= readIndex {
++			for _, w := range batch {
++				w.ch <- readResult{value: n.kv[w.key]}
++			}
++			n.mu.Unlock()
++			return true
+ 		}
+-		if n.appliedIdx >= idx {
+-			v := n.kv[key]
++		if time.Now().After(deadline) {
+ 			n.mu.Unlock()
+-			return v, nil
++			failWaiters(batch, ErrTimeout)
++			return true
+ 		}
+ 		ch := n.stateCh
+ 		n.mu.Unlock()
+ 		select {
+ 		case <-ch:
+-		case <-ctx.Done():
+-			return "", ctx.Err()
+ 		case <-n.stopCh:
+-			return "", ErrClosed
++			failWaiters(batch, ErrClosed)
++			return false
++		case <-time.After(1 * time.Millisecond):
+ 		}
+ 		n.mu.Lock()
+ 	}
+diff --git a/internal/engine/read_linearizable_test.go b/internal/engine/read_linearizable_test.go
+new file mode 100644
+index 0000000..2d4f3ce
+--- /dev/null
++++ b/internal/engine/read_linearizable_test.go
+@@ -0,0 +1,97 @@
++package engine_test
++
++import (
++	"context"
++	"fmt"
++	"sync"
++	"testing"
++	"time"
++)
++
++// TestReadLinearizableUnderConcurrency checks the public read contract on a
++// three-node cluster: after a write returns, every concurrent leader read
++// observes that write or a newer one, and reads never create durable state.
++func TestReadLinearizableUnderConcurrency(t *testing.T) {
++	nodes := startCluster(t, 3)
++	leader := waitLeader(t, nodes)
++	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
++	defer cancel()
++
++	const keys = 16
++	want := make(map[string]string, keys)
++	for i := 0; i < keys; i++ {
++		key := fmt.Sprintf("r%d", i)
++		value := fmt.Sprintf("value-%d", i)
++		if err := leader.Put(ctx, key, value); err != nil {
++			t.Fatalf("put %s: %v", key, err)
++		}
++		want[key] = value
++	}
++
++	// A read must observe the write that completed just before it.
++	if err := leader.Put(ctx, "r0", "updated"); err != nil {
++		t.Fatalf("second put r0: %v", err)
++	}
++	got, err := leader.Read(ctx, "r0")
++	if err != nil {
++		t.Fatalf("read r0: %v", err)
++	}
++	if got != "updated" {
++		t.Fatalf("read r0 = %q, want updated", got)
++	}
++
++	var wg sync.WaitGroup
++	errs := make(chan error, 8)
++	for g := 0; g < 8; g++ {
++		wg.Add(1)
++		go func(g int) {
++			defer wg.Done()
++			for i := 0; i < 24; i++ {
++				key := fmt.Sprintf("r%d", (g*7+i)%keys)
++				value, err := leader.Read(ctx, key)
++				if err != nil {
++					errs <- fmt.Errorf("read %s: %w", key, err)
++					return
++				}
++				expect := want[key]
++				if key == "r0" {
++					expect = "updated"
++				}
++				if value != expect {
++					errs <- fmt.Errorf("read %s = %q, want %q", key, value, expect)
++					return
++				}
++			}
++		}(g)
++	}
++	wg.Wait()
++	close(errs)
++	for err := range errs {
++		t.Fatal(err)
++	}
++}
++
++// TestReadSingleNode checks that quorum size one still serves linearizable
++// reads after a write has been acknowledged.
++func TestReadSingleNode(t *testing.T) {
++	nodes := startCluster(t, 1)
++	leader := waitLeader(t, nodes)
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	if err := leader.Put(ctx, "solo", "v1"); err != nil {
++		t.Fatalf("put solo: %v", err)
++	}
++	got, err := leader.Read(ctx, "solo")
++	if err != nil {
++		t.Fatalf("read solo: %v", err)
++	}
++	if got != "v1" {
++		t.Fatalf("read solo = %q, want v1", got)
++	}
++	if err := leader.Put(ctx, "solo", "v2"); err != nil {
++		t.Fatalf("put solo v2: %v", err)
++	}
++	if got, err = leader.Read(ctx, "solo"); err != nil || got != "v2" {
++		t.Fatalf("read solo = %q, %v; want v2", got, err)
++	}
++}

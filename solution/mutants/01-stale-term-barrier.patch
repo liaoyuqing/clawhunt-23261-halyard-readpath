@@ -1,0 +1,23 @@
+diff --git a/internal/engine/read.go b/internal/engine/read.go
+index f2ca503..a101fa4 100644
+--- a/internal/engine/read.go
++++ b/internal/engine/read.go
+@@ -86,17 +86,7 @@ func (n *Node) runReadRound() bool {
+ 			failWaiters(batch, ErrNotLeader)
+ 			return true
+ 		}
+-		// A freshly elected leader first commits a barrier in its own term.
+-		if n.readyIdx == 0 || n.commitIdx < n.readyIdx {
+-			ch := n.stateCh
+-			n.mu.Unlock()
+-			select {
+-			case <-ch:
+-			case <-n.stopCh:
+-				return false
+-			}
+-			continue
+-		}
++		// MUTANT 01: reuse the previous term commit position, skipping the current-term barrier wait.
+ 		batch := n.readQueue
+ 		n.readQueue = nil
+ 		term := n.term

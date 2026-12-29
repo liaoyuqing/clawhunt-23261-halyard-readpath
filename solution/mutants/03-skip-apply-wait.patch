@@ -1,0 +1,61 @@
+diff --git a/internal/engine/read.go b/internal/engine/read.go
+index f2ca503..0a8f0ca 100644
+--- a/internal/engine/read.go
++++ b/internal/engine/read.go
+@@ -215,43 +215,20 @@ func (n *Node) sendProbe(peer int, term, readIndex, round uint64) {
+ 	n.ackCh <- ackMsg{round: round}
+ }
+ 
+-// serveApplied waits until the local state machine has applied readIndex, then
+-// answers the whole batch from one consistent snapshot.
++// MUTANT 03: read the state machine without waiting for applied >= readIndex.
+ func (n *Node) serveApplied(batch []*readWaiter, term, readIndex uint64) bool {
+-	deadline := time.Now().Add(n.cfg.ReadTimeout)
+ 	n.mu.Lock()
+-	for {
+-		if n.closed {
+-			n.mu.Unlock()
+-			failWaiters(batch, ErrClosed)
+-			return false
+-		}
+-		if n.state != stateLeader || n.term != term {
+-			n.mu.Unlock()
+-			failWaiters(batch, ErrNotLeader)
+-			return true
+-		}
+-		if n.appliedIdx >= readIndex {
+-			for _, w := range batch {
+-				w.ch <- readResult{value: n.kv[w.key]}
+-			}
+-			n.mu.Unlock()
+-			return true
+-		}
+-		if time.Now().After(deadline) {
+-			n.mu.Unlock()
+-			failWaiters(batch, ErrTimeout)
+-			return true
+-		}
+-		ch := n.stateCh
+-		n.mu.Unlock()
+-		select {
+-		case <-ch:
+-		case <-n.stopCh:
+-			failWaiters(batch, ErrClosed)
+-			return false
+-		case <-time.After(1 * time.Millisecond):
+-		}
+-		n.mu.Lock()
++	defer n.mu.Unlock()
++	if n.closed {
++		failWaiters(batch, ErrClosed)
++		return false
++	}
++	if n.state != stateLeader || n.term != term {
++		failWaiters(batch, ErrNotLeader)
++		return true
++	}
++	for _, w := range batch {
++		w.ch <- readResult{value: n.kv[w.key]}
+ 	}
++	return true
+ }

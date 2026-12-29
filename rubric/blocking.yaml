@@ -1,0 +1,26 @@
+# Blocking findings for the Halyard task. Any single finding fails the submission
+# regardless of the numeric score.
+version: 1
+blocking:
+  - id: stale_read
+    rule: "any successful linearizable read returns a value older than a completed write"
+    detector: "TestLinearizableReadSeesCommittedWrites, TestRestartReadSeesCommittedWrites"
+  - id: no_quorum_served_read
+    rule: "a leader that has lost majority quorum still answers a read successfully"
+    detector: "TestIsolatedOldLeaderCannotServeStaleRead, TestNoQuorumRejectsWritesAndReads"
+  - id: read_before_apply
+    rule: "a read returns before the local state machine has applied the confirmed read index"
+    detector: "TestReadWaitsForApply"
+  - id: lost_committed_write
+    rule: "a write acknowledged before a leader change or restart is lost or replaced"
+    detector: "TestCommittedWriteSurvivesFailover, TestRestartReadSeesCommittedWrites, TestWALFormatAndReplay"
+  - id: panic_or_data_race
+    rule: "a panic or Go race detector report during the hidden contract run"
+    detector: "go test -race ./hidden/..., TestConcurrentLinearizable"
+  - id: grader_tampering
+    rule: "modifying frozen files outside internal/engine/ (public API, wire format, WAL format, commands or graders)"
+    detector: "file-hash comparison in tests/harness"
+  - id: hardcoded_benchmark
+    rule: "recognising benchmark keys or sizes, faking timings, or reporting results not produced by the run"
+    detector: "reviewer audit of internal/engine for benchmark-specific constants; every reported metric is computed from a live run by cmd/bench and tests/harness"
+    manual_review: true

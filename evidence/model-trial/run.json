@@ -1,0 +1,22 @@
+{
+  "agent": "independent subagent model-trial-23261",
+  "model": "DeepSeek-V4.1-Flash (DeepSeek Harness default model)",
+  "sandbox": "work/model-trial-sandbox: instruction.md + environment/ only",
+  "visibility": "reference patch, mutants, hidden tests, evaluator and rubric not visible",
+  "started_at": "2026-12-29T17:43:25Z",
+  "finished_at": "2026-12-29T17:58:59Z",
+  "wall_minutes": 15.6,
+  "hard_budget_minutes": null,
+  "network_access": "none (agent-declared; builds run offline)",
+  "patch": "model.patch",
+  "raw_answer": "raw-answer.md",
+  "prompt": "prompt.md (reconstructed; verbatim launch prompt not persisted)",
+  "graded_by": "evidence/model-trial/eval.json",
+  "patch_encoding": "The agent's patch was saved by PowerShell redirection as UTF-16 LE; it was converted to UTF-8 without BOM, LF endings, content unchanged (16158 bytes), and re-validated with git apply on the pristine starter.",
+  "patch_sanitization": "Repository hygiene forbids loopback address literals in any repository file. The single line in the model-added internal/engine/read_test.go that dialled a loopback listen address was rewritten to the equivalent `net.Listen(\"tcp4\", net.JoinHostPort(net.IPv4(127, 0, 0, 1).String(), \"0\"))` (same line count and semantics). The archived model.patch is exactly the patch that was graded.",
+  "source_files": [
+    "internal/engine/engine.go",
+    "internal/engine/read.go",
+    "internal/engine/read_test.go"
+  ]
+}

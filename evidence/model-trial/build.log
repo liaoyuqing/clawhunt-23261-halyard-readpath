@@ -1,0 +1,1172 @@
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) git init -q
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) git -c core.autocrlf=false apply --whitespace=nowarn /work/evidence/model-trial/model.patch
+warning: internal/engine/engine.go has type 100755, expected 100644
+warning: internal/engine/read.go has type 100755, expected 100644
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) gofmt -l internal/engine
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) go vet ./...
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) go build ./...
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) go test ./... -count=1
+?   	halyard	[no test files]
+?   	halyard/cmd/bench	[no test files]
+?   	halyard/cmd/halyard	[no test files]
+ok  	halyard/internal/engine	2.311s
+?   	halyard/wire	[no test files]
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/tests) go test -race -json ./hidden/... -count=8
+{"Time":"2026-12-29T19:09:02.141638467Z","Action":"start","Package":"halyardtests/hidden"}
+{"Time":"2026-12-29T19:09:02.152047152Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:02.152087158Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:02.409333426Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.26s)\n"}
+{"Time":"2026-12-29T19:09:02.409403059Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.26}
+{"Time":"2026-12-29T19:09:02.409520259Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:02.409526542Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:02.630181387Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.22s)\n"}
+{"Time":"2026-12-29T19:09:02.630239449Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.22}
+{"Time":"2026-12-29T19:09:02.630258894Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:02.63026137Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:02.964611602Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.33s)\n"}
+{"Time":"2026-12-29T19:09:02.964650722Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.33}
+{"Time":"2026-12-29T19:09:02.964656866Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:02.96465907Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:03.502174093Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.54s)\n"}
+{"Time":"2026-12-29T19:09:03.50222215Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.54}
+{"Time":"2026-12-29T19:09:03.502231961Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:03.502234222Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:04.376337553Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.87s)\n"}
+{"Time":"2026-12-29T19:09:04.376375589Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.87}
+{"Time":"2026-12-29T19:09:04.376381332Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:04.376382744Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:05.623817637Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.25s)\n"}
+{"Time":"2026-12-29T19:09:05.623856248Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.25}
+{"Time":"2026-12-29T19:09:05.623864153Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:05.6238661Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:05.730235882Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.11s)\n"}
+{"Time":"2026-12-29T19:09:05.730272709Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.11}
+{"Time":"2026-12-29T19:09:05.730282252Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:05.730284478Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:06.743490762Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.01s)\n"}
+{"Time":"2026-12-29T19:09:06.743560764Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.01}
+{"Time":"2026-12-29T19:09:06.743574109Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:06.743577937Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:07.121055349Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.38s)\n"}
+{"Time":"2026-12-29T19:09:07.121097414Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.38}
+{"Time":"2026-12-29T19:09:07.121104317Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:07.121106175Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:07.362322327Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.24s)\n"}
+{"Time":"2026-12-29T19:09:07.362362338Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:07.362370677Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:07.362372253Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:07.584371542Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.22s)\n"}
+{"Time":"2026-12-29T19:09:07.584423762Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.22}
+{"Time":"2026-12-29T19:09:07.584434057Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:07.584437256Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:07.790794505Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.21s)\n"}
+{"Time":"2026-12-29T19:09:07.790826386Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.21}
+{"Time":"2026-12-29T19:09:07.790831568Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:07.790833758Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:08.113179037Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.32s)\n"}
+{"Time":"2026-12-29T19:09:08.113224947Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.32}
+{"Time":"2026-12-29T19:09:08.113231247Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:08.113233505Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:08.627641473Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.51s)\n"}
+{"Time":"2026-12-29T19:09:08.62771318Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.51}
+{"Time":"2026-12-29T19:09:08.627724531Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:08.627727924Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:09.498654107Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.87s)\n"}
+{"Time":"2026-12-29T19:09:09.49868915Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.87}
+{"Time":"2026-12-29T19:09:09.498695435Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:09.498696986Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:10.742923949Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.24s)\n"}
+{"Time":"2026-12-29T19:09:10.743053758Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.24}
+{"Time":"2026-12-29T19:09:10.743061493Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:10.743063343Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:10.850920564Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.11s)\n"}
+{"Time":"2026-12-29T19:09:10.850956755Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.11}
+{"Time":"2026-12-29T19:09:10.850963322Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:10.85096507Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:11.859532895Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.01s)\n"}
+{"Time":"2026-12-29T19:09:11.859584106Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.01}
+{"Time":"2026-12-29T19:09:11.859592222Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:11.859594599Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:12.254753228Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.40s)\n"}
+{"Time":"2026-12-29T19:09:12.254799855Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.4}
+{"Time":"2026-12-29T19:09:12.254807125Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:12.254808899Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:12.498482126Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.24s)\n"}
+{"Time":"2026-12-29T19:09:12.498520745Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:12.498529413Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:12.498540053Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:12.724757551Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.23s)\n"}
+{"Time":"2026-12-29T19:09:12.724802598Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.23}
+{"Time":"2026-12-29T19:09:12.724812131Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:12.724815233Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:12.934961465Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.21s)\n"}
+{"Time":"2026-12-29T19:09:12.934997441Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.21}
+{"Time":"2026-12-29T19:09:12.93500277Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:12.935004883Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:13.255613007Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.32s)\n"}
+{"Time":"2026-12-29T19:09:13.255644757Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.32}
+{"Time":"2026-12-29T19:09:13.255649751Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:13.255651483Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:13.785287007Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.53s)\n"}
+{"Time":"2026-12-29T19:09:13.785364003Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.53}
+{"Time":"2026-12-29T19:09:13.785375887Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:13.785379305Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:14.656631921Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.87s)\n"}
+{"Time":"2026-12-29T19:09:14.656699247Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.87}
+{"Time":"2026-12-29T19:09:14.657017959Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:14.657037752Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:15.914889181Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.26s)\n"}
+{"Time":"2026-12-29T19:09:15.914950477Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.26}
+{"Time":"2026-12-29T19:09:15.914960924Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:15.914964589Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:16.032111644Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.12s)\n"}
+{"Time":"2026-12-29T19:09:16.032223564Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.12}
+{"Time":"2026-12-29T19:09:16.032242595Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:16.032247115Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:17.039106882Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.01s)\n"}
+{"Time":"2026-12-29T19:09:17.039144903Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.01}
+{"Time":"2026-12-29T19:09:17.039152027Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:17.039154201Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:17.454390509Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.42s)\n"}
+{"Time":"2026-12-29T19:09:17.454441325Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.42}
+{"Time":"2026-12-29T19:09:17.454453049Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:17.454455815Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:17.699608949Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.25s)\n"}
+{"Time":"2026-12-29T19:09:17.699687514Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.25}
+{"Time":"2026-12-29T19:09:17.699755958Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:17.699762951Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:17.92988903Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.23s)\n"}
+{"Time":"2026-12-29T19:09:17.929946471Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.23}
+{"Time":"2026-12-29T19:09:17.929953129Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:17.929955989Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:18.144387678Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.21s)\n"}
+{"Time":"2026-12-29T19:09:18.144464434Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.21}
+{"Time":"2026-12-29T19:09:18.144479151Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:18.144483475Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:18.479722141Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.34s)\n"}
+{"Time":"2026-12-29T19:09:18.479769889Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.34}
+{"Time":"2026-12-29T19:09:18.479780668Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:18.479783704Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:19.003267231Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.52s)\n"}
+{"Time":"2026-12-29T19:09:19.00332382Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.52}
+{"Time":"2026-12-29T19:09:19.003336142Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:19.003338608Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:19.878390329Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.88s)\n"}
+{"Time":"2026-12-29T19:09:19.87843648Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.88}
+{"Time":"2026-12-29T19:09:19.878447605Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:19.878449452Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:21.105240108Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.23s)\n"}
+{"Time":"2026-12-29T19:09:21.105289374Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.23}
+{"Time":"2026-12-29T19:09:21.105298754Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:21.105300917Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:21.212794798Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.11s)\n"}
+{"Time":"2026-12-29T19:09:21.212831691Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.11}
+{"Time":"2026-12-29T19:09:21.21284075Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:21.212842548Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:22.221724646Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.01s)\n"}
+{"Time":"2026-12-29T19:09:22.221781174Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.01}
+{"Time":"2026-12-29T19:09:22.221794544Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:22.221796817Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:22.602763104Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.38s)\n"}
+{"Time":"2026-12-29T19:09:22.602804158Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.38}
+{"Time":"2026-12-29T19:09:22.602810476Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:22.602812313Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:22.846383728Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.24s)\n"}
+{"Time":"2026-12-29T19:09:22.846428104Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:22.846438045Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:22.846439712Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:23.08172917Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.24s)\n"}
+{"Time":"2026-12-29T19:09:23.081779423Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:23.081789451Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:23.081793056Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:23.304310249Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.22s)\n"}
+{"Time":"2026-12-29T19:09:23.304382646Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.22}
+{"Time":"2026-12-29T19:09:23.304395749Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:23.304400173Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:23.635945647Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.33s)\n"}
+{"Time":"2026-12-29T19:09:23.636001963Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.33}
+{"Time":"2026-12-29T19:09:23.636009452Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:23.636011974Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:24.170761306Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.53s)\n"}
+{"Time":"2026-12-29T19:09:24.170807598Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.53}
+{"Time":"2026-12-29T19:09:24.17081828Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:24.170820978Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:25.038706564Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.87s)\n"}
+{"Time":"2026-12-29T19:09:25.038750906Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.87}
+{"Time":"2026-12-29T19:09:25.038767212Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:25.038769275Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:26.266706116Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.23s)\n"}
+{"Time":"2026-12-29T19:09:26.266781792Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.23}
+{"Time":"2026-12-29T19:09:26.266804785Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:26.266809458Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:26.376062651Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.11s)\n"}
+{"Time":"2026-12-29T19:09:26.376096679Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.11}
+{"Time":"2026-12-29T19:09:26.376106658Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:26.376109061Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:27.383857813Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.01s)\n"}
+{"Time":"2026-12-29T19:09:27.383896306Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.01}
+{"Time":"2026-12-29T19:09:27.383902765Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:27.383904883Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:27.748669872Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.36s)\n"}
+{"Time":"2026-12-29T19:09:27.748715464Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.36}
+{"Time":"2026-12-29T19:09:27.74874229Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:27.748745155Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:27.990144822Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.24s)\n"}
+{"Time":"2026-12-29T19:09:27.990183137Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:27.990189212Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:27.99019087Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:28.191270365Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.20s)\n"}
+{"Time":"2026-12-29T19:09:28.19132445Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.2}
+{"Time":"2026-12-29T19:09:28.191335936Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:28.191338572Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:28.401940379Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.21s)\n"}
+{"Time":"2026-12-29T19:09:28.401975637Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.21}
+{"Time":"2026-12-29T19:09:28.401983548Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:28.401985318Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:28.721442961Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.32s)\n"}
+{"Time":"2026-12-29T19:09:28.721483413Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.32}
+{"Time":"2026-12-29T19:09:28.721490173Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:28.721492032Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:29.323671822Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.60s)\n"}
+{"Time":"2026-12-29T19:09:29.323710419Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.6}
+{"Time":"2026-12-29T19:09:29.323716793Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:29.323718523Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:30.192820828Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.87s)\n"}
+{"Time":"2026-12-29T19:09:30.192863228Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.87}
+{"Time":"2026-12-29T19:09:30.192871736Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:30.192873311Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:31.41880194Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.23s)\n"}
+{"Time":"2026-12-29T19:09:31.418915068Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.23}
+{"Time":"2026-12-29T19:09:31.418926683Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:31.418929889Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:31.528834394Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.11s)\n"}
+{"Time":"2026-12-29T19:09:31.528874838Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.11}
+{"Time":"2026-12-29T19:09:31.528883064Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:31.52888518Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:32.536251191Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.01s)\n"}
+{"Time":"2026-12-29T19:09:32.536421163Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.01}
+{"Time":"2026-12-29T19:09:32.536464776Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:32.536470741Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:32.923057493Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.39s)\n"}
+{"Time":"2026-12-29T19:09:32.92310209Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.39}
+{"Time":"2026-12-29T19:09:32.923108506Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:32.92311061Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:33.164850154Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.24s)\n"}
+{"Time":"2026-12-29T19:09:33.164893863Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:33.164901849Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:33.16490303Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:33.370194337Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.21s)\n"}
+{"Time":"2026-12-29T19:09:33.370233177Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.21}
+{"Time":"2026-12-29T19:09:33.370239664Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:33.370241659Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:33.589983496Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.22s)\n"}
+{"Time":"2026-12-29T19:09:33.590017941Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.22}
+{"Time":"2026-12-29T19:09:33.590023399Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:33.590024934Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:33.918546595Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.33s)\n"}
+{"Time":"2026-12-29T19:09:33.9186105Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.33}
+{"Time":"2026-12-29T19:09:33.918623343Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:33.91862767Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:34.562708352Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.64s)\n"}
+{"Time":"2026-12-29T19:09:34.56275155Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.64}
+{"Time":"2026-12-29T19:09:34.56276209Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:34.562764324Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:35.430659507Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.87s)\n"}
+{"Time":"2026-12-29T19:09:35.430710971Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.87}
+{"Time":"2026-12-29T19:09:35.430722138Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:35.430723746Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:36.675224383Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.24s)\n"}
+{"Time":"2026-12-29T19:09:36.67526431Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.24}
+{"Time":"2026-12-29T19:09:36.675270945Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:36.675273196Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:36.786917629Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.11s)\n"}
+{"Time":"2026-12-29T19:09:36.786983772Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.11}
+{"Time":"2026-12-29T19:09:36.786994466Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:36.786997598Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:37.802769435Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.02s)\n"}
+{"Time":"2026-12-29T19:09:37.802830939Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.02}
+{"Time":"2026-12-29T19:09:37.802848977Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:37.802851472Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:38.218914041Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.42s)\n"}
+{"Time":"2026-12-29T19:09:38.218975443Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.42}
+{"Time":"2026-12-29T19:09:38.218984499Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:38.218987296Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:38.463270753Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.24s)\n"}
+{"Time":"2026-12-29T19:09:38.463322183Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:38.463332246Z","Action":"run","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:38.46333361Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"=== RUN   TestLinearizableReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:38.724056023Z","Action":"output","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Output":"--- PASS: TestLinearizableReadSeesCommittedWrites (0.26s)\n"}
+{"Time":"2026-12-29T19:09:38.724122012Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestLinearizableReadSeesCommittedWrites","Elapsed":0.26}
+{"Time":"2026-12-29T19:09:38.724133405Z","Action":"run","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover"}
+{"Time":"2026-12-29T19:09:38.724136536Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"=== RUN   TestCommittedWriteSurvivesFailover\n"}
+{"Time":"2026-12-29T19:09:38.94383128Z","Action":"output","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Output":"--- PASS: TestCommittedWriteSurvivesFailover (0.22s)\n"}
+{"Time":"2026-12-29T19:09:38.943891777Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestCommittedWriteSurvivesFailover","Elapsed":0.22}
+{"Time":"2026-12-29T19:09:38.943903466Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:09:38.943913674Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:09:39.270826208Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- PASS: TestRestartReadSeesCommittedWrites (0.33s)\n"}
+{"Time":"2026-12-29T19:09:39.270908612Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.33}
+{"Time":"2026-12-29T19:09:39.270920972Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:09:39.270925179Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:09:39.889643434Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- PASS: TestIsolatedOldLeaderCannotServeStaleRead (0.62s)\n"}
+{"Time":"2026-12-29T19:09:39.889718699Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.62}
+{"Time":"2026-12-29T19:09:39.889729391Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:09:39.889732513Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:09:40.757665835Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- PASS: TestReadWaitsForApply (0.87s)\n"}
+{"Time":"2026-12-29T19:09:40.757860625Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.87}
+{"Time":"2026-12-29T19:09:40.757900587Z","Action":"run","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads"}
+{"Time":"2026-12-29T19:09:40.75790429Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"=== RUN   TestNoQuorumRejectsWritesAndReads\n"}
+{"Time":"2026-12-29T19:09:42.003306653Z","Action":"output","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Output":"--- PASS: TestNoQuorumRejectsWritesAndReads (1.25s)\n"}
+{"Time":"2026-12-29T19:09:42.003408412Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestNoQuorumRejectsWritesAndReads","Elapsed":1.25}
+{"Time":"2026-12-29T19:09:42.003486457Z","Action":"run","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps"}
+{"Time":"2026-12-29T19:09:42.003500218Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"=== RUN   TestFollowerRejectsClientOps\n"}
+{"Time":"2026-12-29T19:09:42.119480134Z","Action":"output","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Output":"--- PASS: TestFollowerRejectsClientOps (0.12s)\n"}
+{"Time":"2026-12-29T19:09:42.119524961Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestFollowerRejectsClientOps","Elapsed":0.12}
+{"Time":"2026-12-29T19:09:42.11953156Z","Action":"run","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm"}
+{"Time":"2026-12-29T19:09:42.11953364Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"=== RUN   TestAtMostOneLeaderPerTerm\n"}
+{"Time":"2026-12-29T19:09:43.125737351Z","Action":"output","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Output":"--- PASS: TestAtMostOneLeaderPerTerm (1.01s)\n"}
+{"Time":"2026-12-29T19:09:43.125785068Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestAtMostOneLeaderPerTerm","Elapsed":1.01}
+{"Time":"2026-12-29T19:09:43.125794851Z","Action":"run","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable"}
+{"Time":"2026-12-29T19:09:43.125797329Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"=== RUN   TestConcurrentLinearizable\n"}
+{"Time":"2026-12-29T19:09:43.514202184Z","Action":"output","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Output":"--- PASS: TestConcurrentLinearizable (0.39s)\n"}
+{"Time":"2026-12-29T19:09:43.514257152Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestConcurrentLinearizable","Elapsed":0.39}
+{"Time":"2026-12-29T19:09:43.514266768Z","Action":"run","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay"}
+{"Time":"2026-12-29T19:09:43.514268641Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"=== RUN   TestWALFormatAndReplay\n"}
+{"Time":"2026-12-29T19:09:43.756199062Z","Action":"output","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Output":"--- PASS: TestWALFormatAndReplay (0.24s)\n"}
+{"Time":"2026-12-29T19:09:43.756261676Z","Action":"pass","Package":"halyardtests/hidden","Test":"TestWALFormatAndReplay","Elapsed":0.24}
+{"Time":"2026-12-29T19:09:43.756273973Z","Action":"output","Package":"halyardtests/hidden","Output":"PASS\n"}
+{"Time":"2026-12-29T19:09:44.762045871Z","Action":"output","Package":"halyardtests/hidden","Output":"ok  \thalyardtests/hidden\t42.620s\n"}
+{"Time":"2026-12-29T19:09:44.76216164Z","Action":"pass","Package":"halyardtests/hidden","Elapsed":42.621}
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/tests) go test ./chaos -run TestChaos48 -count=1 -v -args -report /work/evidence/model-trial/chaos.json
+=== RUN   TestChaos48
+=== RUN   TestChaos48/seed-20261230
+    chaos_test.go:186: seed 20261230 phase start: 5ms
+    chaos_test.go:186: seed 20261230 phase initial-election: 113ms
+    chaos_test.go:186: seed 20261230 phase initial-writes: 140ms
+    chaos_test.go:186: seed 20261230 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261230 phase partition-writes: 88ms
+    chaos_test.go:186: seed 20261230 phase heal-stepdown: 21ms
+    chaos_test.go:186: seed 20261230 phase post-heal-reads: 121ms
+    chaos_test.go:186: seed 20261230 phase crash-election: 106ms
+    chaos_test.go:186: seed 20261230 phase post-crash-writes: 69ms
+    chaos_test.go:315: seed 20261230 catchup: leader=1 target=24 cur={ID:3 LeaderID:5 Term:5 LastIndex:25 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261230 phase catchup-wait: 357ms
+    chaos_test.go:186: seed 20261230 phase final-reads: 143ms
+=== RUN   TestChaos48/seed-20261231
+    chaos_test.go:186: seed 20261231 phase start: 2ms
+    chaos_test.go:186: seed 20261231 phase initial-election: 101ms
+    chaos_test.go:186: seed 20261231 phase initial-writes: 146ms
+    chaos_test.go:186: seed 20261231 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261231 phase partition-writes: 81ms
+    chaos_test.go:186: seed 20261231 phase heal-stepdown: 13ms
+    chaos_test.go:186: seed 20261231 phase post-heal-reads: 118ms
+    chaos_test.go:186: seed 20261231 phase crash-election: 94ms
+    chaos_test.go:186: seed 20261231 phase post-crash-writes: 67ms
+    chaos_test.go:315: seed 20261231 catchup: leader=4 target=24 cur={ID:2 LeaderID:4 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261231 phase catchup-wait: 21ms
+    chaos_test.go:186: seed 20261231 phase final-reads: 156ms
+=== RUN   TestChaos48/seed-20261232
+    chaos_test.go:186: seed 20261232 phase start: 2ms
+    chaos_test.go:186: seed 20261232 phase initial-election: 106ms
+    chaos_test.go:186: seed 20261232 phase initial-writes: 150ms
+    chaos_test.go:186: seed 20261232 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261232 phase partition-writes: 85ms
+    chaos_test.go:186: seed 20261232 phase heal-stepdown: 22ms
+    chaos_test.go:186: seed 20261232 phase post-heal-reads: 120ms
+    chaos_test.go:186: seed 20261232 phase crash-election: 102ms
+    chaos_test.go:186: seed 20261232 phase post-crash-writes: 60ms
+    chaos_test.go:315: seed 20261232 catchup: leader=3 target=24 cur={ID:4 LeaderID:3 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261232 phase catchup-wait: 28ms
+    chaos_test.go:186: seed 20261232 phase final-reads: 147ms
+=== RUN   TestChaos48/seed-20261233
+    chaos_test.go:186: seed 20261233 phase start: 2ms
+    chaos_test.go:186: seed 20261233 phase initial-election: 96ms
+    chaos_test.go:186: seed 20261233 phase initial-writes: 155ms
+    chaos_test.go:186: seed 20261233 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261233 phase partition-writes: 89ms
+    chaos_test.go:186: seed 20261233 phase heal-stepdown: 21ms
+    chaos_test.go:186: seed 20261233 phase post-heal-reads: 116ms
+    chaos_test.go:186: seed 20261233 phase crash-election: 117ms
+    chaos_test.go:186: seed 20261233 phase post-crash-writes: 68ms
+    chaos_test.go:315: seed 20261233 catchup: leader=5 target=24 cur={ID:2 LeaderID:5 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261233 phase catchup-wait: 30ms
+    chaos_test.go:186: seed 20261233 phase final-reads: 151ms
+=== RUN   TestChaos48/seed-20261234
+    chaos_test.go:186: seed 20261234 phase start: 2ms
+    chaos_test.go:186: seed 20261234 phase initial-election: 116ms
+    chaos_test.go:186: seed 20261234 phase initial-writes: 143ms
+    chaos_test.go:186: seed 20261234 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261234 phase partition-writes: 106ms
+    chaos_test.go:186: seed 20261234 phase heal-stepdown: 26ms
+    chaos_test.go:186: seed 20261234 phase post-heal-reads: 126ms
+    chaos_test.go:186: seed 20261234 phase crash-election: 187ms
+    chaos_test.go:186: seed 20261234 phase post-crash-writes: 63ms
+    chaos_test.go:315: seed 20261234 catchup: leader=5 target=24 cur={ID:4 LeaderID:2 Term:6 LastIndex:25 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261234 phase catchup-wait: 367ms
+    chaos_test.go:186: seed 20261234 phase final-reads: 151ms
+=== RUN   TestChaos48/seed-20261235
+    chaos_test.go:186: seed 20261235 phase start: 2ms
+    chaos_test.go:186: seed 20261235 phase initial-election: 105ms
+    chaos_test.go:186: seed 20261235 phase initial-writes: 142ms
+    chaos_test.go:186: seed 20261235 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261235 phase partition-writes: 90ms
+    chaos_test.go:186: seed 20261235 phase heal-stepdown: 10ms
+    chaos_test.go:186: seed 20261235 phase post-heal-reads: 118ms
+    chaos_test.go:186: seed 20261235 phase crash-election: 101ms
+    chaos_test.go:186: seed 20261235 phase post-crash-writes: 69ms
+    chaos_test.go:315: seed 20261235 catchup: leader=3 target=24 cur={ID:2 LeaderID:4 Term:6 LastIndex:25 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261235 phase catchup-wait: 376ms
+    chaos_test.go:186: seed 20261235 phase final-reads: 160ms
+=== RUN   TestChaos48/seed-20261236
+    chaos_test.go:186: seed 20261236 phase start: 2ms
+    chaos_test.go:186: seed 20261236 phase initial-election: 102ms
+    chaos_test.go:186: seed 20261236 phase initial-writes: 204ms
+    chaos_test.go:186: seed 20261236 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261236 phase partition-writes: 104ms
+    chaos_test.go:186: seed 20261236 phase heal-stepdown: 10ms
+    chaos_test.go:186: seed 20261236 phase post-heal-reads: 124ms
+    chaos_test.go:186: seed 20261236 phase crash-election: 193ms
+    chaos_test.go:186: seed 20261236 phase post-crash-writes: 65ms
+    chaos_test.go:315: seed 20261236 catchup: leader=5 target=24 cur={ID:1 LeaderID:5 Term:5 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261236 phase catchup-wait: 27ms
+    chaos_test.go:186: seed 20261236 phase final-reads: 154ms
+=== RUN   TestChaos48/seed-20261237
+    chaos_test.go:186: seed 20261237 phase start: 2ms
+    chaos_test.go:186: seed 20261237 phase initial-election: 135ms
+    chaos_test.go:186: seed 20261237 phase initial-writes: 162ms
+    chaos_test.go:186: seed 20261237 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261237 phase partition-writes: 116ms
+    chaos_test.go:186: seed 20261237 phase heal-stepdown: 65ms
+    chaos_test.go:186: seed 20261237 phase post-heal-reads: 112ms
+    chaos_test.go:186: seed 20261237 phase crash-election: 251ms
+    chaos_test.go:186: seed 20261237 phase post-crash-writes: 84ms
+    chaos_test.go:315: seed 20261237 catchup: leader=2 target=24 cur={ID:3 LeaderID:1 Term:7 LastIndex:25 CommitIndex:25 AppliedIndex:25 IsLeader:false}
+    chaos_test.go:186: seed 20261237 phase catchup-wait: 467ms
+    chaos_test.go:186: seed 20261237 phase final-reads: 146ms
+=== RUN   TestChaos48/seed-20261238
+    chaos_test.go:186: seed 20261238 phase start: 2ms
+    chaos_test.go:186: seed 20261238 phase initial-election: 124ms
+    chaos_test.go:186: seed 20261238 phase initial-writes: 217ms
+    chaos_test.go:186: seed 20261238 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261238 phase partition-writes: 90ms
+    chaos_test.go:186: seed 20261238 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261238 phase post-heal-reads: 114ms
+    chaos_test.go:186: seed 20261238 phase crash-election: 98ms
+    chaos_test.go:186: seed 20261238 phase post-crash-writes: 74ms
+    chaos_test.go:315: seed 20261238 catchup: leader=2 target=24 cur={ID:5 LeaderID:0 Term:57 LastIndex:18 CommitIndex:0 AppliedIndex:0 IsLeader:false}
+    chaos_test.go:318: seed 20261238 node 1 status {ID:1 LeaderID:4 Term:57 LastIndex:46 CommitIndex:46 AppliedIndex:46 IsLeader:false}
+    chaos_test.go:318: seed 20261238 node 2 status {ID:2 LeaderID:4 Term:57 LastIndex:46 CommitIndex:46 AppliedIndex:46 IsLeader:false}
+    chaos_test.go:318: seed 20261238 node 3 status {ID:3 LeaderID:4 Term:57 LastIndex:46 CommitIndex:46 AppliedIndex:46 IsLeader:false}
+    chaos_test.go:318: seed 20261238 node 4 status {ID:4 LeaderID:4 Term:57 LastIndex:46 CommitIndex:46 AppliedIndex:46 IsLeader:false}
+    chaos_test.go:318: seed 20261238 node 5 status {ID:5 LeaderID:0 Term:57 LastIndex:18 CommitIndex:0 AppliedIndex:0 IsLeader:false}
+    chaos_test.go:186: seed 20261238 phase catchup-wait: 6.016s
+    chaos_test.go:186: seed 20261238 phase final-reads: 370ms
+=== RUN   TestChaos48/seed-20261239
+    chaos_test.go:186: seed 20261239 phase start: 2ms
+    chaos_test.go:186: seed 20261239 phase initial-election: 113ms
+    chaos_test.go:186: seed 20261239 phase initial-writes: 151ms
+    chaos_test.go:186: seed 20261239 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261239 phase partition-writes: 93ms
+    chaos_test.go:186: seed 20261239 phase heal-stepdown: 10ms
+    chaos_test.go:186: seed 20261239 phase post-heal-reads: 134ms
+    chaos_test.go:186: seed 20261239 phase crash-election: 128ms
+    chaos_test.go:186: seed 20261239 phase post-crash-writes: 71ms
+    chaos_test.go:315: seed 20261239 catchup: leader=5 target=24 cur={ID:4 LeaderID:2 Term:14 LastIndex:29 CommitIndex:28 AppliedIndex:28 IsLeader:false}
+    chaos_test.go:186: seed 20261239 phase catchup-wait: 1.178s
+    chaos_test.go:186: seed 20261239 phase final-reads: 153ms
+=== RUN   TestChaos48/seed-20261240
+    chaos_test.go:186: seed 20261240 phase start: 1ms
+    chaos_test.go:186: seed 20261240 phase initial-election: 138ms
+    chaos_test.go:186: seed 20261240 phase initial-writes: 153ms
+    chaos_test.go:186: seed 20261240 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261240 phase partition-writes: 87ms
+    chaos_test.go:186: seed 20261240 phase heal-stepdown: 12ms
+    chaos_test.go:186: seed 20261240 phase post-heal-reads: 114ms
+    chaos_test.go:186: seed 20261240 phase crash-election: 118ms
+    chaos_test.go:186: seed 20261240 phase post-crash-writes: 57ms
+    chaos_test.go:315: seed 20261240 catchup: leader=5 target=24 cur={ID:1 LeaderID:5 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261240 phase catchup-wait: 25ms
+    chaos_test.go:186: seed 20261240 phase final-reads: 157ms
+=== RUN   TestChaos48/seed-20261241
+    chaos_test.go:186: seed 20261241 phase start: 3ms
+    chaos_test.go:186: seed 20261241 phase initial-election: 101ms
+    chaos_test.go:186: seed 20261241 phase initial-writes: 147ms
+    chaos_test.go:186: seed 20261241 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261241 phase partition-writes: 85ms
+    chaos_test.go:186: seed 20261241 phase heal-stepdown: 10ms
+    chaos_test.go:186: seed 20261241 phase post-heal-reads: 109ms
+    chaos_test.go:186: seed 20261241 phase crash-election: 94ms
+    chaos_test.go:186: seed 20261241 phase post-crash-writes: 69ms
+    chaos_test.go:315: seed 20261241 catchup: leader=2 target=24 cur={ID:1 LeaderID:2 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261241 phase catchup-wait: 24ms
+    chaos_test.go:186: seed 20261241 phase final-reads: 155ms
+=== RUN   TestChaos48/seed-20261242
+    chaos_test.go:186: seed 20261242 phase start: 2ms
+    chaos_test.go:186: seed 20261242 phase initial-election: 121ms
+    chaos_test.go:186: seed 20261242 phase initial-writes: 147ms
+    chaos_test.go:186: seed 20261242 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261242 phase partition-writes: 110ms
+    chaos_test.go:186: seed 20261242 phase heal-stepdown: 21ms
+    chaos_test.go:186: seed 20261242 phase post-heal-reads: 125ms
+    chaos_test.go:186: seed 20261242 phase crash-election: 111ms
+    chaos_test.go:186: seed 20261242 phase post-crash-writes: 68ms
+    chaos_test.go:315: seed 20261242 catchup: leader=1 target=24 cur={ID:4 LeaderID:1 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261242 phase catchup-wait: 50ms
+    chaos_test.go:186: seed 20261242 phase final-reads: 157ms
+=== RUN   TestChaos48/seed-20261243
+    chaos_test.go:186: seed 20261243 phase start: 2ms
+    chaos_test.go:186: seed 20261243 phase initial-election: 109ms
+    chaos_test.go:186: seed 20261243 phase initial-writes: 162ms
+    chaos_test.go:186: seed 20261243 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261243 phase partition-writes: 88ms
+    chaos_test.go:186: seed 20261243 phase heal-stepdown: 14ms
+    chaos_test.go:186: seed 20261243 phase post-heal-reads: 111ms
+    chaos_test.go:186: seed 20261243 phase crash-election: 99ms
+    chaos_test.go:186: seed 20261243 phase post-crash-writes: 57ms
+    chaos_test.go:315: seed 20261243 catchup: leader=2 target=24 cur={ID:4 LeaderID:1 Term:5 LastIndex:25 CommitIndex:25 AppliedIndex:25 IsLeader:false}
+    chaos_test.go:186: seed 20261243 phase catchup-wait: 317ms
+    chaos_test.go:186: seed 20261243 phase final-reads: 143ms
+=== RUN   TestChaos48/seed-20261244
+    chaos_test.go:186: seed 20261244 phase start: 2ms
+    chaos_test.go:186: seed 20261244 phase initial-election: 104ms
+    chaos_test.go:186: seed 20261244 phase initial-writes: 142ms
+    chaos_test.go:186: seed 20261244 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261244 phase partition-writes: 87ms
+    chaos_test.go:186: seed 20261244 phase heal-stepdown: 17ms
+    chaos_test.go:186: seed 20261244 phase post-heal-reads: 112ms
+    chaos_test.go:186: seed 20261244 phase crash-election: 103ms
+    chaos_test.go:186: seed 20261244 phase post-crash-writes: 60ms
+    chaos_test.go:315: seed 20261244 catchup: leader=4 target=24 cur={ID:1 LeaderID:3 Term:17 LastIndex:30 CommitIndex:29 AppliedIndex:29 IsLeader:false}
+    chaos_test.go:186: seed 20261244 phase catchup-wait: 1.625s
+    chaos_test.go:186: seed 20261244 phase final-reads: 154ms
+=== RUN   TestChaos48/seed-20261245
+    chaos_test.go:186: seed 20261245 phase start: 2ms
+    chaos_test.go:186: seed 20261245 phase initial-election: 103ms
+    chaos_test.go:186: seed 20261245 phase initial-writes: 146ms
+    chaos_test.go:186: seed 20261245 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261245 phase partition-writes: 122ms
+    chaos_test.go:186: seed 20261245 phase heal-stepdown: 21ms
+    chaos_test.go:186: seed 20261245 phase post-heal-reads: 122ms
+    chaos_test.go:186: seed 20261245 phase crash-election: 96ms
+    chaos_test.go:186: seed 20261245 phase post-crash-writes: 61ms
+    chaos_test.go:315: seed 20261245 catchup: leader=2 target=24 cur={ID:4 LeaderID:5 Term:9 LastIndex:26 CommitIndex:26 AppliedIndex:26 IsLeader:false}
+    chaos_test.go:186: seed 20261245 phase catchup-wait: 701ms
+    chaos_test.go:186: seed 20261245 phase final-reads: 148ms
+=== RUN   TestChaos48/seed-20261246
+    chaos_test.go:186: seed 20261246 phase start: 1ms
+    chaos_test.go:186: seed 20261246 phase initial-election: 107ms
+    chaos_test.go:186: seed 20261246 phase initial-writes: 149ms
+    chaos_test.go:186: seed 20261246 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261246 phase partition-writes: 82ms
+    chaos_test.go:186: seed 20261246 phase heal-stepdown: 21ms
+    chaos_test.go:186: seed 20261246 phase post-heal-reads: 109ms
+    chaos_test.go:186: seed 20261246 phase crash-election: 103ms
+    chaos_test.go:186: seed 20261246 phase post-crash-writes: 62ms
+    chaos_test.go:315: seed 20261246 catchup: leader=2 target=24 cur={ID:4 LeaderID:3 Term:5 LastIndex:25 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261246 phase catchup-wait: 411ms
+    chaos_test.go:186: seed 20261246 phase final-reads: 151ms
+=== RUN   TestChaos48/seed-20261247
+    chaos_test.go:186: seed 20261247 phase start: 2ms
+    chaos_test.go:186: seed 20261247 phase initial-election: 128ms
+    chaos_test.go:186: seed 20261247 phase initial-writes: 147ms
+    chaos_test.go:186: seed 20261247 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261247 phase partition-writes: 88ms
+    chaos_test.go:186: seed 20261247 phase heal-stepdown: 13ms
+    chaos_test.go:186: seed 20261247 phase post-heal-reads: 125ms
+    chaos_test.go:186: seed 20261247 phase crash-election: 100ms
+    chaos_test.go:186: seed 20261247 phase post-crash-writes: 52ms
+    chaos_test.go:315: seed 20261247 catchup: leader=1 target=24 cur={ID:2 LeaderID:5 Term:7 LastIndex:26 CommitIndex:25 AppliedIndex:25 IsLeader:false}
+    chaos_test.go:186: seed 20261247 phase catchup-wait: 585ms
+    chaos_test.go:186: seed 20261247 phase final-reads: 150ms
+=== RUN   TestChaos48/seed-20261248
+    chaos_test.go:186: seed 20261248 phase start: 2ms
+    chaos_test.go:186: seed 20261248 phase initial-election: 97ms
+    chaos_test.go:186: seed 20261248 phase initial-writes: 153ms
+    chaos_test.go:186: seed 20261248 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261248 phase partition-writes: 93ms
+    chaos_test.go:186: seed 20261248 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261248 phase post-heal-reads: 108ms
+    chaos_test.go:186: seed 20261248 phase crash-election: 191ms
+    chaos_test.go:186: seed 20261248 phase post-crash-writes: 58ms
+    chaos_test.go:315: seed 20261248 catchup: leader=1 target=24 cur={ID:3 LeaderID:5 Term:27 LastIndex:34 CommitIndex:34 AppliedIndex:34 IsLeader:false}
+    chaos_test.go:186: seed 20261248 phase catchup-wait: 2.661s
+    chaos_test.go:186: seed 20261248 phase final-reads: 149ms
+=== RUN   TestChaos48/seed-20261249
+    chaos_test.go:186: seed 20261249 phase start: 2ms
+    chaos_test.go:186: seed 20261249 phase initial-election: 126ms
+    chaos_test.go:186: seed 20261249 phase initial-writes: 144ms
+    chaos_test.go:186: seed 20261249 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261249 phase partition-writes: 96ms
+    chaos_test.go:186: seed 20261249 phase heal-stepdown: 25ms
+    chaos_test.go:186: seed 20261249 phase post-heal-reads: 116ms
+    chaos_test.go:186: seed 20261249 phase crash-election: 102ms
+    chaos_test.go:186: seed 20261249 phase post-crash-writes: 71ms
+    chaos_test.go:315: seed 20261249 catchup: leader=3 target=24 cur={ID:2 LeaderID:5 Term:8 LastIndex:26 CommitIndex:25 AppliedIndex:25 IsLeader:false}
+    chaos_test.go:186: seed 20261249 phase catchup-wait: 665ms
+    chaos_test.go:186: seed 20261249 phase final-reads: 150ms
+=== RUN   TestChaos48/seed-20261250
+    chaos_test.go:186: seed 20261250 phase start: 2ms
+    chaos_test.go:186: seed 20261250 phase initial-election: 114ms
+    chaos_test.go:186: seed 20261250 phase initial-writes: 160ms
+    chaos_test.go:186: seed 20261250 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261250 phase partition-writes: 84ms
+    chaos_test.go:186: seed 20261250 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261250 phase post-heal-reads: 114ms
+    chaos_test.go:186: seed 20261250 phase crash-election: 141ms
+    chaos_test.go:186: seed 20261250 phase post-crash-writes: 63ms
+    chaos_test.go:315: seed 20261250 catchup: leader=3 target=24 cur={ID:1 LeaderID:3 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261250 phase catchup-wait: 27ms
+    chaos_test.go:186: seed 20261250 phase final-reads: 161ms
+=== RUN   TestChaos48/seed-20261251
+    chaos_test.go:186: seed 20261251 phase start: 2ms
+    chaos_test.go:186: seed 20261251 phase initial-election: 102ms
+    chaos_test.go:186: seed 20261251 phase initial-writes: 145ms
+    chaos_test.go:186: seed 20261251 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261251 phase partition-writes: 87ms
+    chaos_test.go:186: seed 20261251 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261251 phase post-heal-reads: 119ms
+    chaos_test.go:186: seed 20261251 phase crash-election: 108ms
+    chaos_test.go:186: seed 20261251 phase post-crash-writes: 62ms
+    chaos_test.go:315: seed 20261251 catchup: leader=4 target=24 cur={ID:1 LeaderID:4 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261251 phase catchup-wait: 26ms
+    chaos_test.go:186: seed 20261251 phase final-reads: 159ms
+=== RUN   TestChaos48/seed-20261252
+    chaos_test.go:186: seed 20261252 phase start: 1ms
+    chaos_test.go:186: seed 20261252 phase initial-election: 96ms
+    chaos_test.go:186: seed 20261252 phase initial-writes: 150ms
+    chaos_test.go:186: seed 20261252 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261252 phase partition-writes: 80ms
+    chaos_test.go:186: seed 20261252 phase heal-stepdown: 13ms
+    chaos_test.go:186: seed 20261252 phase post-heal-reads: 106ms
+    chaos_test.go:186: seed 20261252 phase crash-election: 108ms
+    chaos_test.go:186: seed 20261252 phase post-crash-writes: 61ms
+    chaos_test.go:315: seed 20261252 catchup: leader=5 target=24 cur={ID:4 LeaderID:3 Term:13 LastIndex:29 CommitIndex:28 AppliedIndex:28 IsLeader:false}
+    chaos_test.go:186: seed 20261252 phase catchup-wait: 1.186s
+    chaos_test.go:186: seed 20261252 phase final-reads: 166ms
+=== RUN   TestChaos48/seed-20261253
+    chaos_test.go:186: seed 20261253 phase start: 2ms
+    chaos_test.go:186: seed 20261253 phase initial-election: 114ms
+    chaos_test.go:186: seed 20261253 phase initial-writes: 144ms
+    chaos_test.go:186: seed 20261253 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261253 phase partition-writes: 89ms
+    chaos_test.go:186: seed 20261253 phase heal-stepdown: 12ms
+    chaos_test.go:186: seed 20261253 phase post-heal-reads: 111ms
+    chaos_test.go:186: seed 20261253 phase crash-election: 98ms
+    chaos_test.go:186: seed 20261253 phase post-crash-writes: 56ms
+    chaos_test.go:315: seed 20261253 catchup: leader=3 target=24 cur={ID:5 LeaderID:3 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261253 phase catchup-wait: 25ms
+    chaos_test.go:186: seed 20261253 phase final-reads: 153ms
+=== RUN   TestChaos48/seed-20261254
+    chaos_test.go:186: seed 20261254 phase start: 2ms
+    chaos_test.go:186: seed 20261254 phase initial-election: 108ms
+    chaos_test.go:186: seed 20261254 phase initial-writes: 145ms
+    chaos_test.go:186: seed 20261254 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261254 phase partition-writes: 88ms
+    chaos_test.go:186: seed 20261254 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261254 phase post-heal-reads: 105ms
+    chaos_test.go:186: seed 20261254 phase crash-election: 205ms
+    chaos_test.go:186: seed 20261254 phase post-crash-writes: 57ms
+    chaos_test.go:315: seed 20261254 catchup: leader=1 target=24 cur={ID:2 LeaderID:1 Term:4 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261254 phase catchup-wait: 26ms
+    chaos_test.go:186: seed 20261254 phase final-reads: 145ms
+=== RUN   TestChaos48/seed-20261255
+    chaos_test.go:186: seed 20261255 phase start: 2ms
+    chaos_test.go:186: seed 20261255 phase initial-election: 97ms
+    chaos_test.go:186: seed 20261255 phase initial-writes: 147ms
+    chaos_test.go:186: seed 20261255 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261255 phase partition-writes: 86ms
+    chaos_test.go:186: seed 20261255 phase heal-stepdown: 12ms
+    chaos_test.go:186: seed 20261255 phase post-heal-reads: 115ms
+    chaos_test.go:186: seed 20261255 phase crash-election: 95ms
+    chaos_test.go:186: seed 20261255 phase post-crash-writes: 58ms
+    chaos_test.go:315: seed 20261255 catchup: leader=3 target=24 cur={ID:1 LeaderID:3 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261255 phase catchup-wait: 27ms
+    chaos_test.go:186: seed 20261255 phase final-reads: 141ms
+=== RUN   TestChaos48/seed-20261256
+    chaos_test.go:186: seed 20261256 phase start: 2ms
+    chaos_test.go:186: seed 20261256 phase initial-election: 224ms
+    chaos_test.go:186: seed 20261256 phase initial-writes: 153ms
+    chaos_test.go:186: seed 20261256 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261256 phase partition-writes: 95ms
+    chaos_test.go:186: seed 20261256 phase heal-stepdown: 40ms
+    chaos_test.go:186: seed 20261256 phase post-heal-reads: 110ms
+    chaos_test.go:186: seed 20261256 phase crash-election: 90ms
+    chaos_test.go:186: seed 20261256 phase post-crash-writes: 55ms
+    chaos_test.go:315: seed 20261256 catchup: leader=4 target=24 cur={ID:2 LeaderID:0 Term:58 LastIndex:18 CommitIndex:0 AppliedIndex:0 IsLeader:false}
+    chaos_test.go:318: seed 20261256 node 1 status {ID:1 LeaderID:3 Term:58 LastIndex:47 CommitIndex:47 AppliedIndex:47 IsLeader:false}
+    chaos_test.go:318: seed 20261256 node 2 status {ID:2 LeaderID:0 Term:58 LastIndex:18 CommitIndex:0 AppliedIndex:0 IsLeader:false}
+    chaos_test.go:318: seed 20261256 node 3 status {ID:3 LeaderID:3 Term:58 LastIndex:47 CommitIndex:47 AppliedIndex:47 IsLeader:false}
+    chaos_test.go:318: seed 20261256 node 4 status {ID:4 LeaderID:3 Term:58 LastIndex:47 CommitIndex:47 AppliedIndex:47 IsLeader:false}
+    chaos_test.go:318: seed 20261256 node 5 status {ID:5 LeaderID:3 Term:58 LastIndex:47 CommitIndex:47 AppliedIndex:47 IsLeader:false}
+    chaos_test.go:186: seed 20261256 phase catchup-wait: 6.021s
+    chaos_test.go:186: seed 20261256 phase final-reads: 482ms
+=== RUN   TestChaos48/seed-20261257
+    chaos_test.go:186: seed 20261257 phase start: 1ms
+    chaos_test.go:186: seed 20261257 phase initial-election: 108ms
+    chaos_test.go:186: seed 20261257 phase initial-writes: 272ms
+    chaos_test.go:186: seed 20261257 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261257 phase partition-writes: 121ms
+    chaos_test.go:186: seed 20261257 phase heal-stepdown: 14ms
+    chaos_test.go:186: seed 20261257 phase post-heal-reads: 108ms
+    chaos_test.go:186: seed 20261257 phase crash-election: 115ms
+    chaos_test.go:186: seed 20261257 phase post-crash-writes: 62ms
+    chaos_test.go:315: seed 20261257 catchup: leader=1 target=26 cur={ID:3 LeaderID:5 Term:10 LastIndex:28 CommitIndex:27 AppliedIndex:27 IsLeader:false}
+    chaos_test.go:186: seed 20261257 phase catchup-wait: 571ms
+    chaos_test.go:186: seed 20261257 phase final-reads: 156ms
+=== RUN   TestChaos48/seed-20261258
+    chaos_test.go:186: seed 20261258 phase start: 2ms
+    chaos_test.go:186: seed 20261258 phase initial-election: 100ms
+    chaos_test.go:186: seed 20261258 phase initial-writes: 149ms
+    chaos_test.go:186: seed 20261258 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261258 phase partition-writes: 101ms
+    chaos_test.go:186: seed 20261258 phase heal-stepdown: 37ms
+    chaos_test.go:186: seed 20261258 phase post-heal-reads: 122ms
+    chaos_test.go:186: seed 20261258 phase crash-election: 97ms
+    chaos_test.go:186: seed 20261258 phase post-crash-writes: 58ms
+    chaos_test.go:315: seed 20261258 catchup: leader=1 target=24 cur={ID:2 LeaderID:1 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261258 phase catchup-wait: 27ms
+    chaos_test.go:186: seed 20261258 phase final-reads: 159ms
+=== RUN   TestChaos48/seed-20261259
+    chaos_test.go:186: seed 20261259 phase start: 2ms
+    chaos_test.go:186: seed 20261259 phase initial-election: 97ms
+    chaos_test.go:186: seed 20261259 phase initial-writes: 149ms
+    chaos_test.go:186: seed 20261259 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261259 phase partition-writes: 92ms
+    chaos_test.go:186: seed 20261259 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261259 phase post-heal-reads: 119ms
+    chaos_test.go:186: seed 20261259 phase crash-election: 129ms
+    chaos_test.go:186: seed 20261259 phase post-crash-writes: 59ms
+    chaos_test.go:315: seed 20261259 catchup: leader=4 target=24 cur={ID:5 LeaderID:4 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261259 phase catchup-wait: 26ms
+    chaos_test.go:186: seed 20261259 phase final-reads: 154ms
+=== RUN   TestChaos48/seed-20261260
+    chaos_test.go:186: seed 20261260 phase start: 2ms
+    chaos_test.go:186: seed 20261260 phase initial-election: 189ms
+    chaos_test.go:186: seed 20261260 phase initial-writes: 154ms
+    chaos_test.go:186: seed 20261260 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261260 phase partition-writes: 93ms
+    chaos_test.go:186: seed 20261260 phase heal-stepdown: 42ms
+    chaos_test.go:186: seed 20261260 phase post-heal-reads: 116ms
+    chaos_test.go:186: seed 20261260 phase crash-election: 126ms
+    chaos_test.go:186: seed 20261260 phase post-crash-writes: 59ms
+    chaos_test.go:315: seed 20261260 catchup: leader=4 target=24 cur={ID:2 LeaderID:4 Term:4 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261260 phase catchup-wait: 24ms
+    chaos_test.go:186: seed 20261260 phase final-reads: 148ms
+=== RUN   TestChaos48/seed-20261261
+    chaos_test.go:186: seed 20261261 phase start: 1ms
+    chaos_test.go:186: seed 20261261 phase initial-election: 99ms
+    chaos_test.go:186: seed 20261261 phase initial-writes: 152ms
+    chaos_test.go:186: seed 20261261 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261261 phase partition-writes: 92ms
+    chaos_test.go:186: seed 20261261 phase heal-stepdown: 12ms
+    chaos_test.go:186: seed 20261261 phase post-heal-reads: 106ms
+    chaos_test.go:186: seed 20261261 phase crash-election: 108ms
+    chaos_test.go:186: seed 20261261 phase post-crash-writes: 58ms
+    chaos_test.go:315: seed 20261261 catchup: leader=3 target=24 cur={ID:4 LeaderID:3 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261261 phase catchup-wait: 23ms
+    chaos_test.go:186: seed 20261261 phase final-reads: 145ms
+=== RUN   TestChaos48/seed-20261262
+    chaos_test.go:186: seed 20261262 phase start: 2ms
+    chaos_test.go:186: seed 20261262 phase initial-election: 135ms
+    chaos_test.go:186: seed 20261262 phase initial-writes: 150ms
+    chaos_test.go:186: seed 20261262 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261262 phase partition-writes: 109ms
+    chaos_test.go:186: seed 20261262 phase heal-stepdown: 15ms
+    chaos_test.go:186: seed 20261262 phase post-heal-reads: 107ms
+    chaos_test.go:186: seed 20261262 phase crash-election: 100ms
+    chaos_test.go:186: seed 20261262 phase post-crash-writes: 57ms
+    chaos_test.go:315: seed 20261262 catchup: leader=5 target=24 cur={ID:3 LeaderID:5 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261262 phase catchup-wait: 25ms
+    chaos_test.go:186: seed 20261262 phase final-reads: 147ms
+=== RUN   TestChaos48/seed-20261263
+    chaos_test.go:186: seed 20261263 phase start: 2ms
+    chaos_test.go:186: seed 20261263 phase initial-election: 108ms
+    chaos_test.go:186: seed 20261263 phase initial-writes: 149ms
+    chaos_test.go:186: seed 20261263 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261263 phase partition-writes: 93ms
+    chaos_test.go:186: seed 20261263 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261263 phase post-heal-reads: 117ms
+    chaos_test.go:186: seed 20261263 phase crash-election: 98ms
+    chaos_test.go:186: seed 20261263 phase post-crash-writes: 64ms
+    chaos_test.go:315: seed 20261263 catchup: leader=3 target=24 cur={ID:5 LeaderID:4 Term:8 LastIndex:26 CommitIndex:25 AppliedIndex:25 IsLeader:false}
+    chaos_test.go:186: seed 20261263 phase catchup-wait: 610ms
+    chaos_test.go:186: seed 20261263 phase final-reads: 158ms
+=== RUN   TestChaos48/seed-20261264
+    chaos_test.go:186: seed 20261264 phase start: 1ms
+    chaos_test.go:186: seed 20261264 phase initial-election: 110ms
+    chaos_test.go:186: seed 20261264 phase initial-writes: 145ms
+    chaos_test.go:186: seed 20261264 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261264 phase partition-writes: 92ms
+    chaos_test.go:186: seed 20261264 phase heal-stepdown: 35ms
+    chaos_test.go:186: seed 20261264 phase post-heal-reads: 110ms
+    chaos_test.go:186: seed 20261264 phase crash-election: 90ms
+    chaos_test.go:186: seed 20261264 phase post-crash-writes: 61ms
+    chaos_test.go:315: seed 20261264 catchup: leader=1 target=24 cur={ID:4 LeaderID:1 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261264 phase catchup-wait: 26ms
+    chaos_test.go:186: seed 20261264 phase final-reads: 140ms
+=== RUN   TestChaos48/seed-20261265
+    chaos_test.go:186: seed 20261265 phase start: 2ms
+    chaos_test.go:186: seed 20261265 phase initial-election: 98ms
+    chaos_test.go:186: seed 20261265 phase initial-writes: 153ms
+    chaos_test.go:186: seed 20261265 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261265 phase partition-writes: 98ms
+    chaos_test.go:186: seed 20261265 phase heal-stepdown: 23ms
+    chaos_test.go:186: seed 20261265 phase post-heal-reads: 116ms
+    chaos_test.go:186: seed 20261265 phase crash-election: 96ms
+    chaos_test.go:186: seed 20261265 phase post-crash-writes: 66ms
+    chaos_test.go:315: seed 20261265 catchup: leader=4 target=24 cur={ID:2 LeaderID:4 Term:4 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261265 phase catchup-wait: 47ms
+    chaos_test.go:186: seed 20261265 phase final-reads: 151ms
+=== RUN   TestChaos48/seed-20261266
+    chaos_test.go:186: seed 20261266 phase start: 2ms
+    chaos_test.go:186: seed 20261266 phase initial-election: 101ms
+    chaos_test.go:186: seed 20261266 phase initial-writes: 145ms
+    chaos_test.go:186: seed 20261266 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261266 phase partition-writes: 109ms
+    chaos_test.go:186: seed 20261266 phase heal-stepdown: 21ms
+    chaos_test.go:186: seed 20261266 phase post-heal-reads: 122ms
+    chaos_test.go:186: seed 20261266 phase crash-election: 131ms
+    chaos_test.go:186: seed 20261266 phase post-crash-writes: 57ms
+    chaos_test.go:315: seed 20261266 catchup: leader=3 target=24 cur={ID:4 LeaderID:3 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261266 phase catchup-wait: 33ms
+    chaos_test.go:186: seed 20261266 phase final-reads: 138ms
+=== RUN   TestChaos48/seed-20261267
+    chaos_test.go:186: seed 20261267 phase start: 2ms
+    chaos_test.go:186: seed 20261267 phase initial-election: 114ms
+    chaos_test.go:186: seed 20261267 phase initial-writes: 147ms
+    chaos_test.go:186: seed 20261267 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261267 phase partition-writes: 88ms
+    chaos_test.go:186: seed 20261267 phase heal-stepdown: 11ms
+    chaos_test.go:186: seed 20261267 phase post-heal-reads: 119ms
+    chaos_test.go:186: seed 20261267 phase crash-election: 107ms
+    chaos_test.go:186: seed 20261267 phase post-crash-writes: 61ms
+    chaos_test.go:315: seed 20261267 catchup: leader=1 target=24 cur={ID:4 LeaderID:1 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261267 phase catchup-wait: 27ms
+    chaos_test.go:186: seed 20261267 phase final-reads: 162ms
+=== RUN   TestChaos48/seed-20261268
+    chaos_test.go:186: seed 20261268 phase start: 1ms
+    chaos_test.go:186: seed 20261268 phase initial-election: 107ms
+    chaos_test.go:186: seed 20261268 phase initial-writes: 154ms
+    chaos_test.go:186: seed 20261268 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261268 phase partition-writes: 88ms
+    chaos_test.go:186: seed 20261268 phase heal-stepdown: 44ms
+    chaos_test.go:186: seed 20261268 phase post-heal-reads: 113ms
+    chaos_test.go:186: seed 20261268 phase crash-election: 104ms
+    chaos_test.go:186: seed 20261268 phase post-crash-writes: 56ms
+    chaos_test.go:315: seed 20261268 catchup: leader=5 target=24 cur={ID:3 LeaderID:2 Term:19 LastIndex:30 CommitIndex:29 AppliedIndex:29 IsLeader:false}
+    chaos_test.go:186: seed 20261268 phase catchup-wait: 1.84s
+    chaos_test.go:186: seed 20261268 phase final-reads: 157ms
+=== RUN   TestChaos48/seed-20261269
+    chaos_test.go:186: seed 20261269 phase start: 1ms
+    chaos_test.go:186: seed 20261269 phase initial-election: 100ms
+    chaos_test.go:186: seed 20261269 phase initial-writes: 152ms
+    chaos_test.go:186: seed 20261269 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261269 phase partition-writes: 98ms
+    chaos_test.go:186: seed 20261269 phase heal-stepdown: 32ms
+    chaos_test.go:186: seed 20261269 phase post-heal-reads: 120ms
+    chaos_test.go:186: seed 20261269 phase crash-election: 114ms
+    chaos_test.go:186: seed 20261269 phase post-crash-writes: 65ms
+    chaos_test.go:315: seed 20261269 catchup: leader=1 target=24 cur={ID:3 LeaderID:1 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261269 phase catchup-wait: 26ms
+    chaos_test.go:186: seed 20261269 phase final-reads: 150ms
+=== RUN   TestChaos48/seed-20261270
+    chaos_test.go:186: seed 20261270 phase start: 2ms
+    chaos_test.go:186: seed 20261270 phase initial-election: 104ms
+    chaos_test.go:186: seed 20261270 phase initial-writes: 151ms
+    chaos_test.go:186: seed 20261270 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261270 phase partition-writes: 102ms
+    chaos_test.go:186: seed 20261270 phase heal-stepdown: 22ms
+    chaos_test.go:186: seed 20261270 phase post-heal-reads: 114ms
+    chaos_test.go:186: seed 20261270 phase crash-election: 112ms
+    chaos_test.go:186: seed 20261270 phase post-crash-writes: 52ms
+    chaos_test.go:315: seed 20261270 catchup: leader=5 target=24 cur={ID:4 LeaderID:1 Term:6 LastIndex:25 CommitIndex:25 AppliedIndex:25 IsLeader:false}
+    chaos_test.go:186: seed 20261270 phase catchup-wait: 406ms
+    chaos_test.go:186: seed 20261270 phase final-reads: 152ms
+=== RUN   TestChaos48/seed-20261271
+    chaos_test.go:186: seed 20261271 phase start: 2ms
+    chaos_test.go:186: seed 20261271 phase initial-election: 106ms
+    chaos_test.go:186: seed 20261271 phase initial-writes: 142ms
+    chaos_test.go:186: seed 20261271 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261271 phase partition-writes: 89ms
+    chaos_test.go:186: seed 20261271 phase heal-stepdown: 10ms
+    chaos_test.go:186: seed 20261271 phase post-heal-reads: 110ms
+    chaos_test.go:186: seed 20261271 phase crash-election: 103ms
+    chaos_test.go:186: seed 20261271 phase post-crash-writes: 60ms
+    chaos_test.go:315: seed 20261271 catchup: leader=4 target=24 cur={ID:3 LeaderID:2 Term:6 LastIndex:25 CommitIndex:25 AppliedIndex:25 IsLeader:false}
+    chaos_test.go:186: seed 20261271 phase catchup-wait: 465ms
+    chaos_test.go:186: seed 20261271 phase final-reads: 151ms
+=== RUN   TestChaos48/seed-20261272
+    chaos_test.go:186: seed 20261272 phase start: 1ms
+    chaos_test.go:186: seed 20261272 phase initial-election: 123ms
+    chaos_test.go:186: seed 20261272 phase initial-writes: 149ms
+    chaos_test.go:186: seed 20261272 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261272 phase partition-writes: 83ms
+    chaos_test.go:186: seed 20261272 phase heal-stepdown: 16ms
+    chaos_test.go:186: seed 20261272 phase post-heal-reads: 130ms
+    chaos_test.go:186: seed 20261272 phase crash-election: 122ms
+    chaos_test.go:186: seed 20261272 phase post-crash-writes: 58ms
+    chaos_test.go:315: seed 20261272 catchup: leader=2 target=24 cur={ID:4 LeaderID:2 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261272 phase catchup-wait: 26ms
+    chaos_test.go:186: seed 20261272 phase final-reads: 147ms
+=== RUN   TestChaos48/seed-20261273
+    chaos_test.go:186: seed 20261273 phase start: 2ms
+    chaos_test.go:186: seed 20261273 phase initial-election: 100ms
+    chaos_test.go:186: seed 20261273 phase initial-writes: 148ms
+    chaos_test.go:186: seed 20261273 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261273 phase partition-writes: 90ms
+    chaos_test.go:186: seed 20261273 phase heal-stepdown: 13ms
+    chaos_test.go:186: seed 20261273 phase post-heal-reads: 117ms
+    chaos_test.go:186: seed 20261273 phase crash-election: 94ms
+    chaos_test.go:186: seed 20261273 phase post-crash-writes: 60ms
+    chaos_test.go:315: seed 20261273 catchup: leader=4 target=24 cur={ID:2 LeaderID:4 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261273 phase catchup-wait: 26ms
+    chaos_test.go:186: seed 20261273 phase final-reads: 158ms
+=== RUN   TestChaos48/seed-20261274
+    chaos_test.go:186: seed 20261274 phase start: 1ms
+    chaos_test.go:186: seed 20261274 phase initial-election: 112ms
+    chaos_test.go:186: seed 20261274 phase initial-writes: 136ms
+    chaos_test.go:186: seed 20261274 phase isolation-election: 339ms
+    chaos_test.go:186: seed 20261274 phase partition-writes: 110ms
+    chaos_test.go:186: seed 20261274 phase heal-stepdown: 21ms
+    chaos_test.go:186: seed 20261274 phase post-heal-reads: 115ms
+    chaos_test.go:186: seed 20261274 phase crash-election: 324ms
+    chaos_test.go:186: seed 20261274 phase post-crash-writes: 54ms
+    chaos_test.go:315: seed 20261274 catchup: leader=4 target=24 cur={ID:3 LeaderID:1 Term:16 LastIndex:28 CommitIndex:28 AppliedIndex:28 IsLeader:false}
+    chaos_test.go:186: seed 20261274 phase catchup-wait: 1.079s
+    chaos_test.go:186: seed 20261274 phase final-reads: 155ms
+=== RUN   TestChaos48/seed-20261275
+    chaos_test.go:186: seed 20261275 phase start: 1ms
+    chaos_test.go:186: seed 20261275 phase initial-election: 98ms
+    chaos_test.go:186: seed 20261275 phase initial-writes: 149ms
+    chaos_test.go:186: seed 20261275 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261275 phase partition-writes: 81ms
+    chaos_test.go:186: seed 20261275 phase heal-stepdown: 20ms
+    chaos_test.go:186: seed 20261275 phase post-heal-reads: 116ms
+    chaos_test.go:186: seed 20261275 phase crash-election: 100ms
+    chaos_test.go:186: seed 20261275 phase post-crash-writes: 59ms
+    chaos_test.go:315: seed 20261275 catchup: leader=1 target=24 cur={ID:5 LeaderID:1 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261275 phase catchup-wait: 29ms
+    chaos_test.go:186: seed 20261275 phase final-reads: 151ms
+=== RUN   TestChaos48/seed-20261276
+    chaos_test.go:186: seed 20261276 phase start: 1ms
+    chaos_test.go:186: seed 20261276 phase initial-election: 97ms
+    chaos_test.go:186: seed 20261276 phase initial-writes: 142ms
+    chaos_test.go:186: seed 20261276 phase isolation-election: 301ms
+    chaos_test.go:186: seed 20261276 phase partition-writes: 88ms
+    chaos_test.go:186: seed 20261276 phase heal-stepdown: 15ms
+    chaos_test.go:186: seed 20261276 phase post-heal-reads: 105ms
+    chaos_test.go:186: seed 20261276 phase crash-election: 93ms
+    chaos_test.go:186: seed 20261276 phase post-crash-writes: 57ms
+    chaos_test.go:315: seed 20261276 catchup: leader=3 target=24 cur={ID:5 LeaderID:3 Term:3 LastIndex:24 CommitIndex:24 AppliedIndex:24 IsLeader:false}
+    chaos_test.go:186: seed 20261276 phase catchup-wait: 25ms
+    chaos_test.go:186: seed 20261276 phase final-reads: 153ms
+=== RUN   TestChaos48/seed-20261277
+    chaos_test.go:186: seed 20261277 phase start: 2ms
+    chaos_test.go:186: seed 20261277 phase initial-election: 102ms
+    chaos_test.go:186: seed 20261277 phase initial-writes: 145ms
+    chaos_test.go:186: seed 20261277 phase isolation-election: 300ms
+    chaos_test.go:186: seed 20261277 phase partition-writes: 83ms
+    chaos_test.go:186: seed 20261277 phase heal-stepdown: 10ms
+    chaos_test.go:186: seed 20261277 phase post-heal-reads: 103ms
+    chaos_test.go:186: seed 20261277 phase crash-election: 113ms
+    chaos_test.go:186: seed 20261277 phase post-crash-writes: 56ms
+    chaos_test.go:315: seed 20261277 catchup: leader=4 target=24 cur={ID:3 LeaderID:1 Term:14 LastIndex:29 CommitIndex:28 AppliedIndex:28 IsLeader:false}
+    chaos_test.go:186: seed 20261277 phase catchup-wait: 1.278s
+    chaos_test.go:186: seed 20261277 phase final-reads: 150ms
+--- PASS: TestChaos48 (84.92s)
+    --- PASS: TestChaos48/seed-20261230 (1.47s)
+    --- PASS: TestChaos48/seed-20261231 (1.10s)
+    --- PASS: TestChaos48/seed-20261232 (1.12s)
+    --- PASS: TestChaos48/seed-20261233 (1.15s)
+    --- PASS: TestChaos48/seed-20261234 (1.59s)
+    --- PASS: TestChaos48/seed-20261235 (1.48s)
+    --- PASS: TestChaos48/seed-20261236 (1.29s)
+    --- PASS: TestChaos48/seed-20261237 (1.84s)
+    --- PASS: TestChaos48/seed-20261238 (7.42s)
+    --- PASS: TestChaos48/seed-20261239 (2.34s)
+    --- PASS: TestChaos48/seed-20261240 (1.17s)
+    --- PASS: TestChaos48/seed-20261241 (1.10s)
+    --- PASS: TestChaos48/seed-20261242 (1.21s)
+    --- PASS: TestChaos48/seed-20261243 (1.40s)
+    --- PASS: TestChaos48/seed-20261244 (2.71s)
+    --- PASS: TestChaos48/seed-20261245 (1.83s)
+    --- PASS: TestChaos48/seed-20261246 (1.50s)
+    --- PASS: TestChaos48/seed-20261247 (1.69s)
+    --- PASS: TestChaos48/seed-20261248 (3.83s)
+    --- PASS: TestChaos48/seed-20261249 (1.80s)
+    --- PASS: TestChaos48/seed-20261250 (1.18s)
+    --- PASS: TestChaos48/seed-20261251 (1.12s)
+    --- PASS: TestChaos48/seed-20261252 (2.27s)
+    --- PASS: TestChaos48/seed-20261253 (1.11s)
+    --- PASS: TestChaos48/seed-20261254 (1.20s)
+    --- PASS: TestChaos48/seed-20261255 (1.08s)
+    --- PASS: TestChaos48/seed-20261256 (7.58s)
+    --- PASS: TestChaos48/seed-20261257 (1.83s)
+    --- PASS: TestChaos48/seed-20261258 (1.15s)
+    --- PASS: TestChaos48/seed-20261259 (1.14s)
+    --- PASS: TestChaos48/seed-20261260 (1.26s)
+    --- PASS: TestChaos48/seed-20261261 (1.10s)
+    --- PASS: TestChaos48/seed-20261262 (1.15s)
+    --- PASS: TestChaos48/seed-20261263 (1.71s)
+    --- PASS: TestChaos48/seed-20261264 (1.12s)
+    --- PASS: TestChaos48/seed-20261265 (1.15s)
+    --- PASS: TestChaos48/seed-20261266 (1.16s)
+    --- PASS: TestChaos48/seed-20261267 (1.14s)
+    --- PASS: TestChaos48/seed-20261268 (2.97s)
+    --- PASS: TestChaos48/seed-20261269 (1.16s)
+    --- PASS: TestChaos48/seed-20261270 (1.52s)
+    --- PASS: TestChaos48/seed-20261271 (1.54s)
+    --- PASS: TestChaos48/seed-20261272 (1.16s)
+    --- PASS: TestChaos48/seed-20261273 (1.11s)
+    --- PASS: TestChaos48/seed-20261274 (2.45s)
+    --- PASS: TestChaos48/seed-20261275 (1.11s)
+    --- PASS: TestChaos48/seed-20261276 (1.08s)
+    --- PASS: TestChaos48/seed-20261277 (2.34s)
+PASS
+ok  	halyardtests/chaos	84.927s
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-01/environment) git init -q
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-01/environment) git -c core.autocrlf=false apply --whitespace=nowarn /work/solution/reference.patch
+warning: internal/engine/read.go has type 100755, expected 100644
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-01/environment) git -c core.autocrlf=false apply --whitespace=nowarn /work/solution/mutants/01-stale-term-barrier.patch
+warning: internal/engine/read.go has type 100755, expected 100644
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-01/tests) go test -json ./hidden/... -run ^TestRestartReadSeesCommittedWrites$ -count=1
+{"Time":"2026-12-29T19:11:10.63642187Z","Action":"start","Package":"halyardtests/hidden"}
+{"Time":"2026-12-29T19:11:10.639447345Z","Action":"run","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites"}
+{"Time":"2026-12-29T19:11:10.639479937Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"=== RUN   TestRestartReadSeesCommittedWrites\n"}
+{"Time":"2026-12-29T19:11:10.890680241Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"    consistency_test.go:77: after restart leader 4 read \"\" before its term barrier committed, want committed-value\n"}
+{"Time":"2026-12-29T19:11:10.8918669Z","Action":"output","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Output":"--- FAIL: TestRestartReadSeesCommittedWrites (0.25s)\n"}
+{"Time":"2026-12-29T19:11:10.891905233Z","Action":"fail","Package":"halyardtests/hidden","Test":"TestRestartReadSeesCommittedWrites","Elapsed":0.25}
+{"Time":"2026-12-29T19:11:10.891912489Z","Action":"output","Package":"halyardtests/hidden","Output":"FAIL\n"}
+{"Time":"2026-12-29T19:11:10.892977549Z","Action":"output","Package":"halyardtests/hidden","Output":"FAIL\thalyardtests/hidden\t0.256s\n"}
+{"Time":"2026-12-29T19:11:10.893004676Z","Action":"fail","Package":"halyardtests/hidden","Elapsed":0.257}
+
+[exit 1]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-02/environment) git init -q
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-02/environment) git -c core.autocrlf=false apply --whitespace=nowarn /work/solution/reference.patch
+warning: internal/engine/read.go has type 100755, expected 100644
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-02/environment) git -c core.autocrlf=false apply --whitespace=nowarn /work/solution/mutants/02-serve-without-quorum.patch
+warning: internal/engine/read.go has type 100755, expected 100644
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-02/tests) go test -json ./hidden/... -run ^TestIsolatedOldLeaderCannotServeStaleRead$ -count=1
+{"Time":"2026-12-29T19:11:11.528967545Z","Action":"start","Package":"halyardtests/hidden"}
+{"Time":"2026-12-29T19:11:11.532374154Z","Action":"run","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead"}
+{"Time":"2026-12-29T19:11:11.532400671Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"=== RUN   TestIsolatedOldLeaderCannotServeStaleRead\n"}
+{"Time":"2026-12-29T19:11:11.779856996Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"    consistency_test.go:142: isolated old leader served stale read \"v1\" while majority committed v2\n"}
+{"Time":"2026-12-29T19:11:11.781088205Z","Action":"output","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Output":"--- FAIL: TestIsolatedOldLeaderCannotServeStaleRead (0.25s)\n"}
+{"Time":"2026-12-29T19:11:11.781131278Z","Action":"fail","Package":"halyardtests/hidden","Test":"TestIsolatedOldLeaderCannotServeStaleRead","Elapsed":0.25}
+{"Time":"2026-12-29T19:11:11.781146469Z","Action":"output","Package":"halyardtests/hidden","Output":"FAIL\n"}
+{"Time":"2026-12-29T19:11:11.78152597Z","Action":"output","Package":"halyardtests/hidden","Output":"FAIL\thalyardtests/hidden\t0.252s\n"}
+{"Time":"2026-12-29T19:11:11.781550048Z","Action":"fail","Package":"halyardtests/hidden","Elapsed":0.253}
+
+[exit 1]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-03/environment) git init -q
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-03/environment) git -c core.autocrlf=false apply --whitespace=nowarn /work/solution/reference.patch
+warning: internal/engine/read.go has type 100755, expected 100644
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-03/environment) git -c core.autocrlf=false apply --whitespace=nowarn /work/solution/mutants/03-skip-apply-wait.patch
+warning: internal/engine/read.go has type 100755, expected 100644
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/mut-03/tests) go test -json ./hidden/... -run ^TestReadWaitsForApply$ -count=1
+{"Time":"2026-12-29T19:11:12.359575027Z","Action":"start","Package":"halyardtests/hidden"}
+{"Time":"2026-12-29T19:11:12.362573337Z","Action":"run","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply"}
+{"Time":"2026-12-29T19:11:12.362606282Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"=== RUN   TestReadWaitsForApply\n"}
+{"Time":"2026-12-29T19:11:12.975661586Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"    consistency_test.go:180: read returned \"old\" while commit was applied after read start; want new\n"}
+{"Time":"2026-12-29T19:11:12.97664589Z","Action":"output","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Output":"--- FAIL: TestReadWaitsForApply (0.61s)\n"}
+{"Time":"2026-12-29T19:11:12.976683758Z","Action":"fail","Package":"halyardtests/hidden","Test":"TestReadWaitsForApply","Elapsed":0.61}
+{"Time":"2026-12-29T19:11:12.976690459Z","Action":"output","Package":"halyardtests/hidden","Output":"FAIL\n"}
+{"Time":"2026-12-29T19:11:12.977380628Z","Action":"output","Package":"halyardtests/hidden","Output":"FAIL\thalyardtests/hidden\t0.617s\n"}
+{"Time":"2026-12-29T19:11:12.977409698Z","Action":"fail","Package":"halyardtests/hidden","Elapsed":0.618}
+
+[exit 1]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate-tests-on-starter) go test ./internal/engine/ -count=1
+ok  	halyard/internal/engine	3.674s
+
+[exit 0]
+
+--- building benchmark binaries ---
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) go build -o /tmp/halyard-eval-65035753/bench-bin ./cmd/bench
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/starter/environment) go build -o /tmp/halyard-eval-65035753/halyard-starter-bin ./cmd/halyard
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753/candidate/environment) go build -o /tmp/halyard-eval-65035753/halyard-candidate-bin ./cmd/halyard
+
+[exit 0]
+
+$ (cwd /tmp/halyard-eval-65035753) /tmp/halyard-eval-65035753/bench-bin -starter-node /tmp/halyard-eval-65035753/halyard-starter-bin -cand-node /tmp/halyard-eval-65035753/halyard-candidate-bin -keys 4096 -reads 24000 -clients 16 -warmup 2 -rounds 7 -seed 20261230 -json /tmp/halyard-eval-65035753/bench-summary.json -csv /work/evidence/model-trial/rounds.csv
+round impl=starter phase=warmup round=1 order=1 reads=24000 total_ms=147968.2 throughput=162.2 p99_us=190416.0 alloc_b=11209.2 leader=5
+round impl=candidate phase=warmup round=1 order=2 reads=24000 total_ms=1258.3 throughput=19073.9 p99_us=1768.0 alloc_b=2451.1 leader=1
+round impl=starter phase=warmup round=2 order=3 reads=24000 total_ms=164786.2 throughput=145.6 p99_us=171012.0 alloc_b=11349.4 leader=5
+round impl=candidate phase=warmup round=2 order=4 reads=24000 total_ms=1308.3 throughput=18343.8 p99_us=1531.0 alloc_b=2454.5 leader=4
+round impl=starter phase=measure round=1 order=5 reads=24000 total_ms=173873.6 throughput=138.0 p99_us=182484.0 alloc_b=11390.0 leader=1
+round impl=candidate phase=measure round=1 order=6 reads=24000 total_ms=1296.0 throughput=18518.3 p99_us=1706.0 alloc_b=2445.5 leader=5
+round impl=candidate phase=measure round=2 order=7 reads=24000 total_ms=1205.8 throughput=19903.6 p99_us=1573.0 alloc_b=2444.0 leader=4
+round impl=starter phase=measure round=2 order=8 reads=24000 total_ms=158753.7 throughput=151.2 p99_us=203592.0 alloc_b=11292.6 leader=5
+round impl=starter phase=measure round=3 order=9 reads=24000 total_ms=164128.2 throughput=146.2 p99_us=194319.0 alloc_b=11328.2 leader=4
+round impl=candidate phase=measure round=3 order=10 reads=24000 total_ms=1281.8 throughput=18723.5 p99_us=1511.0 alloc_b=2452.6 leader=3
+round impl=candidate phase=measure round=4 order=11 reads=24000 total_ms=1521.4 throughput=15775.0 p99_us=3845.0 alloc_b=2450.6 leader=2
+round impl=starter phase=measure round=4 order=12 reads=24000 total_ms=174439.1 throughput=137.6 p99_us=179017.0 alloc_b=11363.9 leader=2
+round impl=starter phase=measure round=5 order=13 reads=24000 total_ms=172137.3 throughput=139.4 p99_us=194021.0 alloc_b=11316.2 leader=4
+round impl=candidate phase=measure round=5 order=14 reads=24000 total_ms=1524.7 throughput=15741.1 p99_us=21122.0 alloc_b=2472.5 leader=2
+round impl=candidate phase=measure round=6 order=15 reads=24000 total_ms=1668.1 throughput=14387.8 p99_us=25768.0 alloc_b=2456.0 leader=4
+round impl=starter phase=measure round=6 order=16 reads=24000 total_ms=181492.6 throughput=132.2 p99_us=185139.0 alloc_b=11374.7 leader=3
+round impl=starter phase=measure round=7 order=17 reads=24000 total_ms=182448.3 throughput=131.5 p99_us=209553.0 alloc_b=11437.5 leader=3
+round impl=candidate phase=measure round=7 order=18 reads=24000 total_ms=1443.5 throughput=16626.0 p99_us=1989.0 alloc_b=2445.2 leader=2
+SUMMARY starter_rps=138.0 cand_rps=16626.0 gain=120.451 starter_p99_us=194021.0 cand_p99_us=1989.0 ratio=0.0103 starter_alloc=11363.9 cand_alloc=2450.6 ratio=0.2156 pass=true
+
+[exit 0]
+
+bench command: /tmp/halyard-eval-65035753/bench-bin -starter-node /tmp/halyard-eval-65035753/halyard-starter-bin -cand-node /tmp/halyard-eval-65035753/halyard-candidate-bin -keys 4096 -reads 24000 -clients 16 -warmup 2 -rounds 7 -seed 20261230 -json /tmp/halyard-eval-65035753/bench-summary.json -csv /work/evidence/model-trial/rounds.csv

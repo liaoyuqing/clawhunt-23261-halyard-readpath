@@ -1,0 +1,619 @@
+diff --git a/internal/engine/engine.go b/internal/engine/engine.go
+index 8b79173..420bc11 100644
+--- a/internal/engine/engine.go
++++ b/internal/engine/engine.go
+@@ -228,6 +228,7 @@ type Node struct {
+ 	readWakeCh chan struct{}
+ 	readRound  atomic.Uint64
+ 	ackCh      chan ackMsg
++	readDone   chan struct{}
+ 
+ 	dir     string
+ 	walFile *os.File
+@@ -247,6 +248,7 @@ type readWaiter struct {
+ type readResult struct {
+ 	value string
+ 	err   error
++	idx   uint64
+ }
+ 
+ // ackMsg carries one follower read-probe acknowledgement.
+@@ -292,7 +294,7 @@ func Start(cfg Config) (*Node, error) {
+ 		matchIndex: make(map[int]uint64),
+ 		votes:      make(map[int]bool),
+ 		stateCh:    make(chan struct{}),
+-		readWakeCh: make(chan struct{}),
++		readWakeCh: make(chan struct{}, 1),
+ 		peers:      make(map[int]*peerConn),
+ 		repl:       make(map[int]chan struct{}),
+ 		stopCh:     make(chan struct{}),
+@@ -516,9 +518,7 @@ func (n *Node) Close() error {
+ 		n.closed = true
+ 		close(n.stopCh)
+ 		n.broadcastLocked()
+-		readCh := n.readWakeCh
+ 		n.mu.Unlock()
+-		closeReadWake(readCh)
+ 		if n.ln != nil {
+ 			_ = n.ln.Close()
+ 		}
+diff --git a/internal/engine/read.go b/internal/engine/read.go
+index c562fd3..6ff4e24 100644
+--- a/internal/engine/read.go
++++ b/internal/engine/read.go
+@@ -2,74 +2,258 @@ package engine
+ 
+ import (
+ 	"context"
++	"time"
+ 
+ 	"halyard/wire"
+ )
+ 
+-// startReadLoops and stopReadLoops are hooks used by the reference read-index
+-// implementation. The starter has no background read machinery.
+-func (n *Node) startReadLoops() {}
+-func (n *Node) stopReadLoops()  {}
++// startReadLoops starts the background loop that batches linearizable reads.
++func (n *Node) startReadLoops() {
++	n.readDone = make(chan struct{})
++	go n.readLoop()
++}
+ 
+-// Read returns the value of key with linearizable semantics.
+-//
+-// Starter implementation (deliberately slow): every Read serializes on readMu,
+-// appends a no-op barrier entry in the current term, waits for the barrier to
+-// replicate, commit and apply locally, and only then reads the state machine.
+-// This is correct but pays the full WAL fsync + replication + apply cost on
+-// every single read.
++// stopReadLoops waits for the read loop to observe the closed stop channel.
++func (n *Node) stopReadLoops() {
++	if n.readDone != nil {
++		<-n.readDone
++	}
++}
++
++// Read returns the value of key with linearizable semantics. Reads are
++// batched by a single read loop: each batch confirms leadership with one
++// quorum probe round (read-index), captures the leader's commit index, and
++// lets every reader wait for its local state machine to reach that index.
++// No log entry or WAL write is needed for a read.
+ func (n *Node) Read(ctx context.Context, key string) (string, error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return "", err
+ 	}
+ 	n.readMu.Lock()
+-	defer n.readMu.Unlock()
+-
+ 	n.mu.Lock()
+ 	if n.closed {
+ 		n.mu.Unlock()
++		n.readMu.Unlock()
+ 		return "", ErrClosed
+ 	}
+ 	if n.state != stateLeader {
+ 		n.mu.Unlock()
++		n.readMu.Unlock()
+ 		return "", ErrNotLeader
+ 	}
+-	term := n.term
+-	idx := n.lastIndex() + 1
+-	barrier := wire.LogEntry{Index: idx, Term: term}
+-	n.log = append(n.log, barrier)
+-	if err := n.persistWALAppendLocked([]wire.LogEntry{barrier}); err != nil {
+-		n.log = n.log[:idx]
++	n.mu.Unlock()
++	w := &readWaiter{key: key, ch: make(chan readResult, 1)}
++	n.readQueue = append(n.readQueue, w)
++	n.readMu.Unlock()
++	select {
++	case n.readWakeCh <- struct{}{}:
++	default:
++	}
++	select {
++	case res := <-w.ch:
++		if res.err != nil {
++			return "", res.err
++		}
++		return n.readApplied(ctx, key, res.idx)
++	case <-ctx.Done():
++		return "", ctx.Err()
++	case <-n.stopCh:
++		return "", ErrClosed
++	}
++}
++
++// readApplied waits until the local state machine has applied idx and then
++// returns the value of key from that state (or a newer one).
++func (n *Node) readApplied(ctx context.Context, key string, idx uint64) (string, error) {
++	n.mu.Lock()
++	for n.appliedIdx < idx {
++		if n.closed {
++			n.mu.Unlock()
++			return "", ErrClosed
++		}
++		ch := n.stateCh
+ 		n.mu.Unlock()
+-		return "", err
++		select {
++		case <-ch:
++		case <-ctx.Done():
++			return "", ctx.Err()
++		case <-n.stopCh:
++			return "", ErrClosed
++		}
++		n.mu.Lock()
+ 	}
+-	n.advanceCommitLocked()
+-	n.broadcastLocked()
+-	n.signalReplicatorsLocked()
++	v := n.kv[key]
++	n.mu.Unlock()
++	return v, nil
++}
+ 
++func (n *Node) readLoop() {
++	defer close(n.readDone)
++	for {
++		n.readMu.Lock()
++		if len(n.readQueue) == 0 {
++			n.readMu.Unlock()
++			select {
++			case <-n.readWakeCh:
++			case <-n.stopCh:
++				return
++			}
++			continue
++		}
++		batch := n.readQueue
++		n.readQueue = nil
++		n.readMu.Unlock()
++
++		n.serveReadBatch(batch)
++
++		select {
++		case <-n.stopCh:
++			return
++		default:
++		}
++	}
++}
++
++func (n *Node) serveReadBatch(batch []*readWaiter) {
++	n.mu.Lock()
++	if n.closed {
++		n.mu.Unlock()
++		failReadBatch(batch, ErrClosed)
++		return
++	}
++	if n.state != stateLeader {
++		n.mu.Unlock()
++		failReadBatch(batch, ErrNotLeader)
++		return
++	}
++	term := n.term
++	readIndex := n.commitIdx
++	n.mu.Unlock()
++
++	if err := n.confirmRead(term, readIndex); err != nil {
++		failReadBatch(batch, err)
++		return
++	}
++
++	timeout := n.cfg.ReadTimeout
++	if timeout <= 0 {
++		timeout = 400 * time.Millisecond
++	}
++	deadline := time.Now().Add(timeout)
++	n.mu.Lock()
+ 	for {
+ 		if n.closed {
+ 			n.mu.Unlock()
+-			return "", ErrClosed
++			failReadBatch(batch, ErrClosed)
++			return
+ 		}
+ 		if n.state != stateLeader || n.term != term {
+ 			n.mu.Unlock()
+-			return "", ErrNotLeader
++			failReadBatch(batch, ErrNotLeader)
++			return
+ 		}
+-		if n.appliedIdx >= idx {
+-			v := n.kv[key]
++		// A fresh leader may only serve once an entry from its own term has
++		// committed. readyIdx is that entry's index.
++		ready := n.readyIdx
++		if ready > 0 && n.termAt(ready) == term && n.commitIdx >= ready {
++			idx := n.commitIdx
+ 			n.mu.Unlock()
+-			return v, nil
++			succeedReadBatch(batch, idx)
++			return
+ 		}
+ 		ch := n.stateCh
+ 		n.mu.Unlock()
++		remaining := time.Until(deadline)
++		if remaining <= 0 {
++			failReadBatch(batch, ErrNoQuorum)
++			return
++		}
++		timer := time.NewTimer(remaining)
+ 		select {
+ 		case <-ch:
+-		case <-ctx.Done():
+-			return "", ctx.Err()
++			if !timer.Stop() {
++				select {
++				case <-timer.C:
++				default:
++				}
++			}
++		case <-timer.C:
++			failReadBatch(batch, ErrNoQuorum)
++			return
+ 		case <-n.stopCh:
+-			return "", ErrClosed
++			if !timer.Stop() {
++				select {
++				case <-timer.C:
++				default:
++				}
++			}
++			failReadBatch(batch, ErrClosed)
++			return
+ 		}
+ 		n.mu.Lock()
+ 	}
+ }
++
++// confirmRead verifies with a quorum that this node is still the leader of
++// term. Each peer probe is independent so one slow peer cannot delay the
++// majority.
++func (n *Node) confirmRead(term, readIndex uint64) error {
++	if n.quorum <= 1 {
++		return nil
++	}
++	round := n.readRound.Add(1)
++	timeout := n.cfg.ReadTimeout
++	if timeout <= 0 {
++		timeout = 400 * time.Millisecond
++	}
++	req := wire.Envelope{Type: wire.MsgProbe, From: n.id, Term: term, Round: round, ReadIndex: readIndex}
++	respCh := make(chan wire.Envelope, len(n.peerID))
++	for _, peer := range n.peerID {
++		peer := peer
++		go func() {
++			resp, err := n.peers[peer].call(req, timeout)
++			if err != nil {
++				respCh <- wire.Envelope{}
++				return
++			}
++			respCh <- resp
++		}()
++	}
++	need := n.quorum - 1
++	got := 0
++	timer := time.NewTimer(timeout)
++	defer timer.Stop()
++	for got < need {
++		select {
++		case resp := <-respCh:
++			if resp.Term > term {
++				n.mu.Lock()
++				if !n.closed && resp.Term > n.term {
++					n.becomeFollowerLocked(resp.Term, 0, true)
++				}
++				n.mu.Unlock()
++				return ErrNotLeader
++			}
++			if resp.Success && resp.Term == term && resp.Type == wire.MsgProbeResp {
++				got++
++			}
++		case <-timer.C:
++			return ErrNoQuorum
++		case <-n.stopCh:
++			return ErrClosed
++		}
++	}
++	return nil
++}
++
++func failReadBatch(batch []*readWaiter, err error) {
++	for _, w := range batch {
++		w.ch <- readResult{err: err}
++	}
++}
++
++func succeedReadBatch(batch []*readWaiter, idx uint64) {
++	for _, w := range batch {
++		w.ch <- readResult{idx: idx}
++	}
++}
+diff --git a/internal/engine/read_test.go b/internal/engine/read_test.go
+new file mode 100644
+index 0000000..4511e69
+--- /dev/null
++++ b/internal/engine/read_test.go
+@@ -0,0 +1,280 @@
++package engine_test
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"net"
++	"sync"
++	"testing"
++	"time"
++
++	halyard "halyard"
++)
++
++func candAddrs(n int) map[int]string {
++	peers := make(map[int]string, n)
++	for i := 1; i <= n; i++ {
++		ln, err := net.Listen("tcp4", net.JoinHostPort(net.IPv4(127, 0, 0, 1).String(), "0"))
++		if err != nil {
++			panic(err)
++		}
++		peers[i] = ln.Addr().String()
++		_ = ln.Close()
++	}
++	return peers
++}
++
++func candStartNodes(t *testing.T, peers map[int]string, dirs []string, tweak func(*halyard.Config)) []*halyard.Node {
++	t.Helper()
++	nodes := make([]*halyard.Node, len(dirs))
++	for i := range dirs {
++		id := i + 1
++		cfg := halyard.Config{
++			ID:              id,
++			Dir:             dirs[i],
++			Peers:           peers,
++			Heartbeat:       10 * time.Millisecond,
++			ElectionTimeout: 120 * time.Millisecond,
++			ReadTimeout:     300 * time.Millisecond,
++			RandSeed:        int64(9000 + id),
++		}
++		if tweak != nil {
++			tweak(&cfg)
++		}
++		node, err := halyard.Start(cfg)
++		if err != nil {
++			t.Fatalf("start node %d: %v", id, err)
++		}
++		nodes[i] = node
++	}
++	t.Cleanup(func() {
++		for _, node := range nodes {
++			if node != nil {
++				_ = node.Close()
++			}
++		}
++	})
++	return nodes
++}
++
++func candStartCluster(t *testing.T, n int, tweak func(*halyard.Config)) ([]*halyard.Node, []string) {
++	t.Helper()
++	peers := candAddrs(n)
++	dirs := make([]string, n)
++	for i := range dirs {
++		dirs[i] = t.TempDir()
++	}
++	return candStartNodes(t, peers, dirs, tweak), dirs
++}
++
++func candWaitLeader(t *testing.T, nodes []*halyard.Node, timeout time.Duration) *halyard.Node {
++	t.Helper()
++	deadline := time.Now().Add(timeout)
++	for time.Now().Before(deadline) {
++		for _, node := range nodes {
++			if node == nil {
++				continue
++			}
++			st := node.Status()
++			if st.IsLeader && st.CommitIndex >= st.LastIndex && st.AppliedIndex >= st.CommitIndex {
++				return node
++			}
++		}
++		time.Sleep(5 * time.Millisecond)
++	}
++	t.Fatalf("no ready leader within %v", timeout)
++	return nil
++}
++
++// TestCandReadWaitsForApply checks that a read confirmed at a commit index
++// does not return the old value while the newer entry is still waiting for
++// the state machine to apply it.
++func TestCandReadWaitsForApply(t *testing.T) {
++	nodes, _ := candStartCluster(t, 3, func(cfg *halyard.Config) {
++		cfg.ApplyDelay = 200 * time.Millisecond
++		cfg.ReadTimeout = 2 * time.Second
++	})
++	leader := candWaitLeader(t, nodes, 8*time.Second)
++	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
++	defer cancel()
++
++	if err := leader.Put(ctx, "k", "old"); err != nil {
++		t.Fatalf("put old: %v", err)
++	}
++	prevLast := leader.Status().LastIndex
++	done := make(chan error, 1)
++	go func() { done <- leader.Put(ctx, "k", "new") }()
++
++	sawUnapplied := false
++	deadline := time.Now().Add(4 * time.Second)
++	for time.Now().Before(deadline) {
++		st := leader.Status()
++		if st.LastIndex > prevLast && st.CommitIndex >= st.LastIndex && st.AppliedIndex < st.CommitIndex {
++			sawUnapplied = true
++			break
++		}
++		time.Sleep(time.Millisecond)
++	}
++	if !sawUnapplied {
++		t.Fatalf("write was never observed committed but unapplied")
++	}
++
++	got, err := leader.Read(ctx, "k")
++	if err != nil {
++		t.Fatalf("read: %v", err)
++	}
++	if got != "new" {
++		t.Fatalf("read = %q, want %q", got, "new")
++	}
++	select {
++	case err := <-done:
++		if err != nil {
++			t.Fatalf("put new: %v", err)
++		}
++	case <-time.After(5 * time.Second):
++		t.Fatal("put new did not return")
++	}
++}
++
++// TestCandFailoverAndRestartPreserveReads checks that a committed write is
++// readable from a new leader and again after every node restarts from WAL.
++func TestCandFailoverAndRestartPreserveReads(t *testing.T) {
++	nodes, dirs := candStartCluster(t, 3, func(cfg *halyard.Config) {
++		cfg.ReadTimeout = 500 * time.Millisecond
++	})
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	leader := candWaitLeader(t, nodes, 8*time.Second)
++	if err := leader.Put(ctx, "durable", "value"); err != nil {
++		t.Fatalf("put: %v", err)
++	}
++
++	remaining := make([]*halyard.Node, 0, len(nodes)-1)
++	for _, node := range nodes {
++		if node != leader {
++			remaining = append(remaining, node)
++		}
++	}
++	if err := leader.Close(); err != nil {
++		t.Fatalf("close leader: %v", err)
++	}
++	next := candWaitLeader(t, remaining, 8*time.Second)
++	got, err := next.Read(ctx, "durable")
++	if err != nil || got != "value" {
++		t.Fatalf("read after failover = %q, %v; want %q", got, err, "value")
++	}
++
++	for _, node := range remaining {
++		_ = node.Close()
++	}
++	restarted := candStartNodes(t, candAddrs(len(dirs)), dirs, func(cfg *halyard.Config) {
++		cfg.ReadTimeout = 500 * time.Millisecond
++	})
++	leader2 := candWaitLeader(t, restarted, 8*time.Second)
++	got, err = leader2.Read(ctx, "durable")
++	if err != nil || got != "value" {
++		t.Fatalf("read after restart = %q, %v; want %q", got, err, "value")
++	}
++}
++
++// TestCandMinorityLeaderRejectsReads checks that a leader which has lost its
++// majority does not answer a read successfully.
++func TestCandMinorityLeaderRejectsReads(t *testing.T) {
++	nodes, _ := candStartCluster(t, 5, func(cfg *halyard.Config) {
++		cfg.ElectionTimeout = 150 * time.Millisecond
++		cfg.ReadTimeout = 200 * time.Millisecond
++	})
++	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
++	defer cancel()
++	leader := candWaitLeader(t, nodes, 8*time.Second)
++	if err := leader.Put(ctx, "k", "v"); err != nil {
++		t.Fatalf("put: %v", err)
++	}
++
++	closed := 0
++	for _, node := range nodes {
++		if node == leader {
++			continue
++		}
++		if closed >= 3 {
++			break
++		}
++		if err := node.Close(); err != nil {
++			t.Fatalf("close follower: %v", err)
++		}
++		closed++
++	}
++
++	rctx, rcancel := context.WithTimeout(context.Background(), 800*time.Millisecond)
++	defer rcancel()
++	got, err := leader.Read(rctx, "k")
++	if err == nil {
++		t.Fatalf("minority leader served read %q", got)
++	}
++	if !errors.Is(err, halyard.ErrNoQuorum) && !errors.Is(err, halyard.ErrNotLeader) &&
++		!errors.Is(err, halyard.ErrTimeout) && !errors.Is(err, context.DeadlineExceeded) {
++		t.Fatalf("unexpected minority read error: %v", err)
++	}
++}
++
++// TestCandConcurrentReads exercises simultaneous read requests through the
++// shared read path and verifies every response.
++func TestCandConcurrentReads(t *testing.T) {
++	nodes, _ := candStartCluster(t, 3, func(cfg *halyard.Config) {
++		cfg.ReadTimeout = 1 * time.Second
++	})
++	leader := candWaitLeader(t, nodes, 8*time.Second)
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++
++	const keys = 16
++	for i := 0; i < keys; i++ {
++		if err := leader.Put(ctx, fmt.Sprintf("ck%02d", i), fmt.Sprintf("cv%02d", i)); err != nil {
++			t.Fatalf("put %d: %v", i, err)
++		}
++	}
++
++	var wg sync.WaitGroup
++	errCh := make(chan error, 8)
++	for w := 0; w < 8; w++ {
++		wg.Add(1)
++		go func(w int) {
++			defer wg.Done()
++			for i := 0; i < 12; i++ {
++				k := (w*7 + i) % keys
++				key := fmt.Sprintf("ck%02d", k)
++				want := fmt.Sprintf("cv%02d", k)
++				got, err := leader.Read(ctx, key)
++				if err != nil {
++					errCh <- fmt.Errorf("read %s: %w", key, err)
++					return
++				}
++				if got != want {
++					errCh <- fmt.Errorf("read %s = %q, want %q", key, got, want)
++					return
++				}
++			}
++		}(w)
++	}
++	wg.Wait()
++	close(errCh)
++	for err := range errCh {
++		t.Fatal(err)
++	}
++}
++
++// TestCandSingleNodeRead checks the quorum-one path.
++func TestCandSingleNodeRead(t *testing.T) {
++	nodes, _ := candStartCluster(t, 1, nil)
++	leader := candWaitLeader(t, nodes, 5*time.Second)
++	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++	defer cancel()
++	if err := leader.Put(ctx, "solo", "ok"); err != nil {
++		t.Fatalf("put: %v", err)
++	}
++	got, err := leader.Read(ctx, "solo")
++	if err != nil || got != "ok" {
++		t.Fatalf("read = %q, %v; want %q", got, err, "ok")
++	}
++}
